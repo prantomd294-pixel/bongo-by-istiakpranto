@@ -6,9 +6,9 @@
 <meta name="theme-color" content="#0b0b0c">
 <title>Pranto Play — by Istiak Pranto</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Anek+Bangla:wght@700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Anek+Bangla:wght@700;800&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0b0b0c;--panel:#17171a;--chip:#26262b;--line:#2a2a30;--ink:#f4f1ea;--mute:#a3a3ad;--acc:#f2a516;--acc2:#0f7a5c}
+:root{--bg:#000;--panel:#121212;--chip:#1c1c1c;--line:#262626;--ink:#fff;--mute:#9a9a9a;--acc:#ffc400;--acc2:#ffc400}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hind Siliguri",system-ui,sans-serif;overflow-x:clip}
 a{color:inherit;text-decoration:none}button,input{font:inherit;color:inherit}button{cursor:pointer}
@@ -16,53 +16,57 @@ a{color:inherit;text-decoration:none}button,input{font:inherit;color:inherit}but
 .h{font-family:"Anek Bangla",sans-serif;font-weight:800}
 
 /* top bar */
-header{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:20px;height:60px;padding:0 max(3vw,14px);padding-top:env(safe-area-inset-top);background:#0b0b0cf0;backdrop-filter:blur(12px)}
-.logo{font:800 24px/1 "Anek Bangla";white-space:nowrap;display:flex;align-items:baseline;gap:6px}
+header{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:20px;height:60px;padding:0 max(3vw,14px);padding-top:env(safe-area-inset-top);background:linear-gradient(#000e,#0000);transition:background .3s}
+header.solid{background:#000}
+.logo{font:800 25px/1 Montserrat,"Anek Bangla";letter-spacing:-.5px;white-space:nowrap;display:flex;align-items:baseline;gap:6px}
 .logo b{color:var(--acc)}.logo small{font:500 11px "Hind Siliguri";color:var(--mute)}
 .menu{display:flex;gap:4px}
-.menu button{background:none;border:0;padding:8px 12px;border-radius:8px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.3px;font-size:14px}
-.menu button.on,.menu button:hover{color:var(--ink);background:#ffffff10}
-.search{margin-left:auto;display:flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:999px;height:40px;padding:0 14px;width:min(320px,36vw)}
+.menu button{background:none;border:0;padding:8px 10px;color:#d6d6d6;font:600 14px Montserrat,sans-serif;text-transform:uppercase;letter-spacing:.6px;border-bottom:2px solid transparent}
+.menu button.on,.menu button:hover{color:var(--ink);border-color:var(--acc)}
+.search{margin-left:auto;display:flex;align-items:center;gap:6px;background:#ffffff14;border:1px solid #ffffff22;border-radius:6px;height:40px;padding:0 14px;width:min(320px,36vw)}
 .search input{border:0;background:none;outline:none;width:100%;font-size:15px}
 .ico{width:44px;height:44px;border-radius:50%;border:0;background:none;display:none;place-items:center;font-size:20px}
 
 /* chips */
-.chips{display:flex;gap:8px;overflow-x:auto;padding:6px max(3vw,14px) 12px;scrollbar-width:none;position:sticky;top:60px;z-index:25;background:var(--bg)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:8px max(3vw,14px) 12px;scrollbar-width:none;position:sticky;top:60px;z-index:25;background:var(--bg)}
 .chips::-webkit-scrollbar{display:none}
 .chips button{flex:none;height:34px;padding:0 14px;border-radius:8px;border:0;background:var(--chip);font-weight:600;font-size:14px}
-.chips button.on{background:var(--ink);color:#111}
+.chips button.on{background:var(--acc);color:#000}
 
 /* hero */
-.hero{position:relative;height:min(64vh,560px);min-height:340px;overflow:hidden;margin-bottom:8px}
+.hero{position:relative;height:min(82vh,680px);min-height:380px;overflow:hidden;margin:-60px 0 8px}
 .slide{position:absolute;inset:0;opacity:0;transition:opacity .8s;background:#111 center/cover}
 .slide.on{opacity:1}
-.slide::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0b0b0cf0,#0b0b0c80 40%,#0b0b0c00 70%),linear-gradient(0deg,var(--bg),#0b0b0c00 40%)}
+.slide::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#000d,#0006 35%,#0000 65%),linear-gradient(0deg,#000 2%,#0000 35%)}
+.slide.on{animation:kb 9s ease-out both}@keyframes kb{from{transform:scale(1.08)}to{transform:scale(1)}}
 .hcopy{position:absolute;z-index:2;left:max(3vw,14px);bottom:56px;max-width:540px}
-.tag{display:inline-block;background:var(--acc2);color:#fff;font-size:13px;font-weight:600;padding:2px 10px;border-radius:4px;margin-bottom:10px}
-.hcopy h1{font-size:clamp(34px,5.2vw,60px);line-height:1.03;margin:0 0 10px;text-wrap:balance}
+.tag{display:inline-block;background:var(--acc);color:#000;font-family:Montserrat,"Hind Siliguri";text-transform:uppercase;font-size:13px;font-weight:600;padding:2px 10px;border-radius:4px;margin-bottom:10px}
+.hcopy h1{font-size:clamp(40px,6.4vw,76px);line-height:1;margin:0 0 12px;text-wrap:balance;text-shadow:0 4px 30px #000a}
 .hcopy p{margin:0 0 18px;color:#d8d4cb;max-width:46ch}
-.dots{position:absolute;z-index:3;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:6px}
-.dots button{width:40px;height:16px;border:0;background:none;padding:6px 0}
-.dots button::before{content:"";display:block;height:3px;border-radius:3px;background:#ffffff40}
+.dots{position:absolute;z-index:3;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:8px}
+.dots button{width:56px;height:16px;border:0;background:none;padding:6px 0}
+.dots button::before{content:"";display:block;height:2px;background:#ffffff40}
 .dots button.on::before{background:var(--acc)}
-.btn{height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--acc);color:#1b1300;font-weight:700;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.btn{height:46px;padding:0 22px;border-radius:6px;border:0;background:var(--acc);color:#000;font-family:Montserrat,"Hind Siliguri";font-weight:700;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
 .btn.ghost{background:#ffffff1a;color:var(--ink)}
 
 /* rows (desktop) */
 .row{padding:14px 0 4px}
-.row h2{font-size:22px;margin:0 max(3vw,14px) 10px}
+.row h2{font:700 20px Montserrat,"Anek Bangla";text-transform:uppercase;letter-spacing:.3px;margin:0 max(3vw,14px) 12px;display:flex;align-items:center;gap:8px}
+.row h2::after{content:"›";font-size:26px;line-height:1;color:var(--mute)}
 .rail{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px max(3vw,14px) 12px;scrollbar-width:none}
 .rail::-webkit-scrollbar{display:none}
 .rail .card{flex:0 0 clamp(220px,23vw,300px);scroll-snap-align:start}
 
 /* cards — YouTube style */
 .card{display:block;width:100%;text-align:left;background:none;border:0;padding:0}
-.thumb{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:linear-gradient(135deg,var(--acc2),#1d1d22)}
+.thumb{position:relative;aspect-ratio:16/9;border-radius:6px;overflow:hidden;background:#1a1a1a;outline:2px solid transparent;outline-offset:-2px;transition:outline-color .2s}
+.card:hover .thumb{outline-color:var(--acc)}
 .thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s}
 .card:hover .thumb img{transform:scale(1.04)}
 .dur{position:absolute;right:6px;bottom:6px;background:#000d;font-size:12px;font-weight:600;padding:0 6px;border-radius:4px}
 .meta{display:flex;gap:10px;padding:10px 2px 4px}
-.av{flex:none;width:36px;height:36px;border-radius:50%;background:var(--acc);color:#1b1300;display:grid;place-items:center;font:800 15px "Anek Bangla"}
+.av{flex:none;width:36px;height:36px;border-radius:50%;background:var(--acc);color:#000;display:grid;place-items:center;font:800 15px "Anek Bangla"}
 .meta h3{margin:0;font-size:16px;font-weight:600;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .meta p{margin:2px 0 0;font-size:13px;color:var(--mute)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:22px 16px;padding:4px max(3vw,14px) 30px}
@@ -78,7 +82,7 @@ header{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:20px
 /* watch page */
 .watch{display:none;grid-template-columns:minmax(0,1fr) 380px;gap:24px;padding:16px max(3vw,14px) 40px;max-width:1700px;margin:0 auto}
 body.watching .watch{display:grid}
-body.watching main,body.watching .chips{display:none}
+body.watching main{display:none}
 .stage{position:relative;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden}
 .stage iframe,.stage video{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
 .winfo h1{font-size:22px;line-height:1.3;margin:14px 0 8px;font-family:"Hind Siliguri";font-weight:700}
@@ -107,7 +111,8 @@ footer{border-top:1px solid var(--line);padding:24px max(3vw,14px);color:var(--m
   header.searching .search{display:flex}
   .ico{display:grid;margin-left:auto}
   .chips{top:52px;padding-bottom:10px}
-  .hero{display:none}
+  .hero{height:62vh;min-height:360px;margin-top:-52px}.hcopy{bottom:44px;right:14px}.hcopy p{display:none}
+  header{background:linear-gradient(#000c,#0000)}header.solid{background:#000}
   .row h2{font-size:18px}
   .rail{display:grid;grid-template-columns:1fr;gap:18px;overflow:visible;padding:0 0 8px}
   .rail .card{flex:none}
@@ -134,7 +139,7 @@ footer{border-top:1px solid var(--line);padding:24px max(3vw,14px);color:var(--m
 </head>
 <body>
 
-<header id="top">
+<header id="top" class="">
   <a href="#" class="logo" id="home">Pranto<b>Play</b><small>by Istiak Pranto</small></a>
   <nav class="menu" id="menu">
     <button data-tab="home" class="on">Home</button>
@@ -147,10 +152,10 @@ footer{border-top:1px solid var(--line);padding:24px max(3vw,14px);color:var(--m
   <button class="ico" id="sbtn" aria-label="খুঁজুন">⌕</button>
 </header>
 
-<div class="chips" id="chips"></div>
 <section class="watch" id="watch" aria-label="ভিডিও দেখুন"></section>
 <main id="main">
   <section class="hero" id="hero"><div id="slides"></div><div class="hcopy" id="hcopy"></div><div class="dots" id="dots"></div></section>
+  <div class="chips" id="chips"></div>
   <div id="rows"></div>
   <footer>Pranto Play — Istiak Pranto-র ভিডিও প্ল্যাটফর্ম। নমুনা ভিডিও: Blender Foundation-এর ফ্রি ওপেন মুভি।</footer>
 </main>
@@ -234,6 +239,7 @@ function renderList(){
     }
   }
   $('#rows').innerHTML=h;
+  $('#top').classList.toggle('solid',scrollY>40||!showHero);
 }
 
 // hero
@@ -261,7 +267,7 @@ function watch(id){
     <button class="btn ghost" id="save">${saved?'✓ সেভ করা':'＋ সেভ'}</button><button class="btn ghost" id="share">↗ শেয়ার</button></div>
     <div class="desc"><b>${esc(v.cat)}${v.yr?' · '+esc(v.yr):''}${v.dur?' · '+esc(v.dur):''}</b>${esc(v.d)}</div></div></div>
     <aside class="upnext"><h3>এরপর দেখুন</h3>${next.map(x=>`<button class="nx" data-id="${esc(x.id)}">${thumb(x)}<div><h4>${esc(x.t)}</h4><p>Pranto Play · ${esc(x.cat)}</p></div></button>`).join('')}</aside>`;
-  document.body.classList.add('watching');scrollTo({top:0});
+  document.body.classList.add('watching');$('#top').classList.add('solid');scrollTo({top:0});
   const vid=$('#watch video');
   if(vid)vid.addEventListener('ended',()=>{if(next[0])location.hash='v-'+next[0].id});
 }
@@ -294,6 +300,7 @@ $('#q').addEventListener('blur',()=>{if(!query)$('#top').classList.remove('searc
 $('#q').addEventListener('input',e=>{query=e.target.value;if(location.hash)location.hash='';else renderList()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#lb').classList.remove('on')});
 
+addEventListener('scroll',()=>$('#top').classList.toggle('solid',scrollY>40||document.body.classList.contains('watching')||$('#hero').style.display==='none'),{passive:true});
 renderChips();route();load();
 }
 </script>
