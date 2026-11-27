@@ -2,359 +2,299 @@
 <html lang="bn">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0c">
 <title>Pranto Play — by Istiak Pranto</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Anek+Bangla:wght@700;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE: night-time cinema, warm Bangladeshi evening
-   IDEA: a lit marquee over a dark hall of posters
-   PICTURE: full-width hero still with title over a soft vignette
-   COLOUR and TYPE: deep green-black, marigold accent, Anek Bangla + Hind Siliguri
-   LAYOUT: sticky nav, hero carousel, sideways poster rows, player overlay */
-:root{--bg:#0c1210;--panel:#141d1a;--line:#24312c;--ink:#f3efe6;--mute:#a9b3ad;--acc:#f2a516;--acc2:#0f7a5c}
-*{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hind Siliguri",system-ui,sans-serif;overflow-x:clip}
-a{color:inherit;text-decoration:none}
-button,input{font:inherit}
-button{cursor:pointer}
+:root{--bg:#0b0b0c;--panel:#17171a;--chip:#26262b;--line:#2a2a30;--ink:#f4f1ea;--mute:#a3a3ad;--acc:#f2a516;--acc2:#0f7a5c}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hind Siliguri",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit;text-decoration:none}button,input{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.h{font-family:"Anek Bangla",sans-serif;font-weight:800}
 
-/* nav */
-nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:22px;padding:12px max(4vw,16px);background:linear-gradient(#0c1210ee,#0c1210cc);backdrop-filter:blur(10px);border-bottom:1px solid #ffffff10}
-.logo{font:800 26px/1 "Anek Bangla",sans-serif;letter-spacing:-.5px;display:flex;align-items:baseline;gap:6px;white-space:nowrap}
-.logo b{color:var(--acc)}
-.logo small{font:500 12px "Hind Siliguri";color:var(--mute)}
-.menu{display:flex;gap:18px;flex-wrap:wrap}
-.menu button{background:none;border:0;color:var(--mute);padding:8px 2px;font-weight:600;font-size:15px;border-bottom:2px solid transparent}
-.menu button.on,.menu button:hover{color:var(--ink);border-color:var(--acc)}
-.right{margin-left:auto;display:flex;align-items:center;gap:10px}
-.search{display:flex;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:0 12px;height:40px}
-.search input{background:none;border:0;color:var(--ink);width:170px;outline:none;font-size:15px}
-.btn{height:42px;padding:0 18px;border-radius:8px;border:0;background:var(--acc);color:#1b1300;font-weight:700;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
-.btn.ghost{background:#ffffff14;color:var(--ink)}
-.hamb{display:none}
+/* top bar */
+header{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:20px;height:60px;padding:0 max(3vw,14px);padding-top:env(safe-area-inset-top);background:#0b0b0cf0;backdrop-filter:blur(12px)}
+.logo{font:800 24px/1 "Anek Bangla";white-space:nowrap;display:flex;align-items:baseline;gap:6px}
+.logo b{color:var(--acc)}.logo small{font:500 11px "Hind Siliguri";color:var(--mute)}
+.menu{display:flex;gap:4px}
+.menu button{background:none;border:0;padding:8px 12px;border-radius:8px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.3px;font-size:14px}
+.menu button.on,.menu button:hover{color:var(--ink);background:#ffffff10}
+.search{margin-left:auto;display:flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:999px;height:40px;padding:0 14px;width:min(320px,36vw)}
+.search input{border:0;background:none;outline:none;width:100%;font-size:15px}
+.ico{width:44px;height:44px;border-radius:50%;border:0;background:none;display:none;place-items:center;font-size:20px}
+
+/* chips */
+.chips{display:flex;gap:8px;overflow-x:auto;padding:6px max(3vw,14px) 12px;scrollbar-width:none;position:sticky;top:60px;z-index:25;background:var(--bg)}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;height:34px;padding:0 14px;border-radius:8px;border:0;background:var(--chip);font-weight:600;font-size:14px}
+.chips button.on{background:var(--ink);color:#111}
 
 /* hero */
-.hero{position:relative;height:min(72vh,620px);min-height:380px;overflow:hidden}
-.slide{position:absolute;inset:0;opacity:0;transition:opacity .8s;background-size:cover;background-position:center}
+.hero{position:relative;height:min(64vh,560px);min-height:340px;overflow:hidden;margin-bottom:8px}
+.slide{position:absolute;inset:0;opacity:0;transition:opacity .8s;background:#111 center/cover}
 .slide.on{opacity:1}
-.slide::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0c1210f2 0%,#0c1210aa 38%,#0c121000 70%),linear-gradient(0deg,var(--bg) 0%,#0c121000 35%)}
-.hcopy{position:absolute;z-index:2;left:max(4vw,16px);bottom:clamp(60px,10vh,110px);max-width:560px}
-.tag{display:inline-block;background:var(--acc2);color:#fff;font-size:13px;font-weight:600;padding:3px 10px;border-radius:4px;margin-bottom:12px}
-.hcopy h1{font:800 clamp(34px,5.5vw,64px)/1.02 "Anek Bangla",sans-serif;margin:0 0 12px;text-wrap:balance}
-.hcopy p{color:#d9d4c8;margin:0 0 20px;max-width:48ch}
-.meta{color:var(--mute);font-size:14px;margin-bottom:10px}
-.dots{position:absolute;z-index:3;left:50%;bottom:26px;transform:translateX(-50%);display:flex;gap:8px}
-.dots button{width:44px;height:16px;border:0;background:none;padding:6px 0}
-.dots button::before{content:"";display:block;height:3px;background:#ffffff40;border-radius:3px}
+.slide::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0b0b0cf0,#0b0b0c80 40%,#0b0b0c00 70%),linear-gradient(0deg,var(--bg),#0b0b0c00 40%)}
+.hcopy{position:absolute;z-index:2;left:max(3vw,14px);bottom:56px;max-width:540px}
+.tag{display:inline-block;background:var(--acc2);color:#fff;font-size:13px;font-weight:600;padding:2px 10px;border-radius:4px;margin-bottom:10px}
+.hcopy h1{font-size:clamp(34px,5.2vw,60px);line-height:1.03;margin:0 0 10px;text-wrap:balance}
+.hcopy p{margin:0 0 18px;color:#d8d4cb;max-width:46ch}
+.dots{position:absolute;z-index:3;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:6px}
+.dots button{width:40px;height:16px;border:0;background:none;padding:6px 0}
+.dots button::before{content:"";display:block;height:3px;border-radius:3px;background:#ffffff40}
 .dots button.on::before{background:var(--acc)}
+.btn{height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--acc);color:#1b1300;font-weight:700;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.btn.ghost{background:#ffffff1a;color:var(--ink)}
 
-/* rows */
-main{padding-bottom:40px}
-.row{padding:18px 0 6px}
-.row h2{font:700 22px/1.2 "Anek Bangla",sans-serif;margin:0 max(4vw,16px) 12px;display:flex;align-items:center;gap:10px}
-.row h2 span{color:var(--mute);font:500 14px "Hind Siliguri"}
-.rail-wrap{position:relative}
-.rail{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px max(4vw,16px) 14px;scrollbar-width:none}
+/* rows (desktop) */
+.row{padding:14px 0 4px}
+.row h2{font-size:22px;margin:0 max(3vw,14px) 10px}
+.rail{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px max(3vw,14px) 12px;scrollbar-width:none}
 .rail::-webkit-scrollbar{display:none}
-.arrow{position:absolute;top:0;bottom:14px;width:46px;border:0;background:linear-gradient(90deg,var(--bg),transparent);color:#fff;font-size:28px;z-index:2;opacity:0;transition:.2s}
-.arrow.r{right:0;background:linear-gradient(270deg,var(--bg),transparent)}
-.rail-wrap:hover .arrow{opacity:1}
-.card{flex:0 0 clamp(200px,24vw,290px);scroll-snap-align:start;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;text-align:left;color:var(--ink);padding:0;transition:transform .2s,border-color .2s}
-.card:hover{transform:translateY(-4px);border-color:var(--acc)}
-.thumb{position:relative;aspect-ratio:16/9;background:linear-gradient(135deg,var(--acc2),#1e2a26);overflow:hidden}
-.thumb img{width:100%;height:100%;object-fit:cover;display:block}
-.thumb .ph{position:absolute;inset:0;display:grid;place-items:center;font:800 22px "Anek Bangla";padding:10px;text-align:center}
-.dur{position:absolute;right:8px;bottom:8px;background:#000c;font-size:12px;padding:1px 7px;border-radius:4px}
-.badge{position:absolute;left:8px;top:8px;background:var(--acc);color:#1b1300;font-size:12px;font-weight:700;padding:1px 8px;border-radius:4px}
-.prog{position:absolute;left:0;bottom:0;height:3px;background:var(--acc)}
-.cbody{padding:10px 12px 12px}
-.cbody h3{margin:0;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cbody p{margin:2px 0 0;font-size:13px;color:var(--mute)}
-.empty{margin:0 max(4vw,16px);padding:22px;border:1px dashed var(--line);border-radius:10px;color:var(--mute)}
+.rail .card{flex:0 0 clamp(220px,23vw,300px);scroll-snap-align:start}
 
-/* player */
-.ov{position:fixed;inset:0;z-index:50;background:#000d;display:none;overflow:auto;padding:min(4vw,30px) 12px}
-.ov.on{display:block}
-.player{max-width:1100px;margin:0 auto;background:var(--panel);border-radius:12px;overflow:hidden;border:1px solid var(--line)}
-.player video{width:100%;display:block;background:#000;aspect-ratio:16/9}
-.pinfo{padding:18px 20px 22px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px}
-.pinfo h2{margin:0 0 6px;font:700 26px/1.15 "Anek Bangla"}
-.pinfo p{color:#d6d1c6;margin:8px 0 14px}
-.next h4{margin:0 0 8px;color:var(--mute);font-weight:600}
-.nitem{display:flex;gap:10px;align-items:center;width:100%;background:none;border:0;color:var(--ink);padding:6px;border-radius:8px;text-align:left}
-.nitem:hover{background:#ffffff0d}
-.nitem img,.nitem .nb{width:96px;aspect-ratio:16/9;object-fit:cover;border-radius:6px;background:var(--acc2);flex:none}
-.close{position:fixed;right:16px;top:12px;z-index:51;width:44px;height:44px;border-radius:50%;border:0;background:#ffffff22;color:#fff;font-size:22px}
-.err{padding:12px 20px;background:#5a1d14;color:#ffd9d0;display:none}
+/* cards — YouTube style */
+.card{display:block;width:100%;text-align:left;background:none;border:0;padding:0}
+.thumb{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:linear-gradient(135deg,var(--acc2),#1d1d22)}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s}
+.card:hover .thumb img{transform:scale(1.04)}
+.dur{position:absolute;right:6px;bottom:6px;background:#000d;font-size:12px;font-weight:600;padding:0 6px;border-radius:4px}
+.meta{display:flex;gap:10px;padding:10px 2px 4px}
+.av{flex:none;width:36px;height:36px;border-radius:50%;background:var(--acc);color:#1b1300;display:grid;place-items:center;font:800 15px "Anek Bangla"}
+.meta h3{margin:0;font-size:16px;font-weight:600;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.meta p{margin:2px 0 0;font-size:13px;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:22px 16px;padding:4px max(3vw,14px) 30px}
+.empty{margin:20px max(3vw,14px);padding:26px;border:1px dashed var(--line);border-radius:12px;color:var(--mute);text-align:center}
 
-/* add dialog */
-.dlg{max-width:520px;margin:8vh auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px}
-.dlg h2{margin:0 0 4px;font:700 24px "Anek Bangla"}
-.dlg label{display:block;font-weight:600;margin:14px 0 6px}
-.dlg input[type=text],.dlg input[type=url]{width:100%;height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;font-size:16px}
-.dlg .hint{font-size:13px;color:var(--mute)}
-.dlg .acts{display:flex;gap:10px;margin-top:18px;justify-content:flex-end}
+/* photos */
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;padding:4px max(3vw,14px) 30px}
+.photos button{border:0;padding:0;background:var(--panel);aspect-ratio:1;border-radius:10px;overflow:hidden}
+.photos img{width:100%;height:100%;object-fit:cover;display:block}
+.lb{position:fixed;inset:0;z-index:60;background:#000e;display:none;place-items:center;padding:20px}
+.lb.on{display:grid}.lb img{max-width:100%;max-height:82vh;border-radius:8px}.lb p{text-align:center;color:var(--mute)}
 
-footer{border-top:1px solid var(--line);padding:28px max(4vw,16px);color:var(--mute);font-size:14px;display:flex;flex-wrap:wrap;gap:12px 30px;justify-content:space-between}
-footer .logo{font-size:20px;color:var(--ink)}
+/* watch page */
+.watch{display:none;grid-template-columns:minmax(0,1fr) 380px;gap:24px;padding:16px max(3vw,14px) 40px;max-width:1700px;margin:0 auto}
+body.watching .watch{display:grid}
+body.watching main,body.watching .chips{display:none}
+.stage{position:relative;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden}
+.stage iframe,.stage video{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+.winfo h1{font-size:22px;line-height:1.3;margin:14px 0 8px;font-family:"Hind Siliguri";font-weight:700}
+.wbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.chan{display:flex;align-items:center;gap:10px;margin-right:auto}
+.chan b{display:block}.chan small{color:var(--mute)}
+.desc{background:var(--panel);border-radius:12px;padding:12px 14px;margin-top:12px;font-size:15px;white-space:pre-line}
+.desc b{display:block;font-size:14px;margin-bottom:4px}
+.upnext h3{margin:0 0 10px;font-size:16px}
+.nx{display:flex;gap:10px;width:100%;background:none;border:0;padding:0;text-align:left;margin-bottom:12px}
+.nx .thumb{flex:none;width:168px;border-radius:8px}
+.nx h4{margin:0;font-size:14px;font-weight:600;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nx p{margin:2px 0 0;font-size:12px;color:var(--mute)}
 
-@media(max-width:860px){
-  .menu{display:none;position:absolute;top:100%;left:0;right:0;background:var(--bg);flex-direction:column;gap:0;padding:6px 16px 14px;border-bottom:1px solid var(--line)}
-  .menu.open{display:flex}
-  .menu button{text-align:left;padding:12px 0}
-  .hamb{display:inline-flex}
-  .search input{width:110px}
-  .pinfo{grid-template-columns:1fr}
+/* bottom nav (mobile) */
+.bnav{display:none}
+
+footer{border-top:1px solid var(--line);padding:24px max(3vw,14px);color:var(--mute);font-size:14px;margin-top:10px}
+
+@media(max-width:1000px){.watch{grid-template-columns:1fr}.nx .thumb{width:150px}}
+@media(max-width:700px){
+  header{height:52px;gap:8px}
+  .logo{font-size:21px}.logo small{display:none}
+  .menu{display:none}
+  .search{display:none;position:absolute;left:8px;right:8px;top:6px;width:auto;margin:0;z-index:2}
+  header.searching .search{display:flex}
+  .ico{display:grid;margin-left:auto}
+  .chips{top:52px;padding-bottom:10px}
+  .hero{display:none}
+  .row h2{font-size:18px}
+  .rail{display:grid;grid-template-columns:1fr;gap:18px;overflow:visible;padding:0 0 8px}
+  .rail .card{flex:none}
+  .card .thumb{border-radius:0}
+  .meta{padding:10px 12px 2px}
+  .grid{grid-template-columns:1fr;padding:0 0 20px;gap:18px}
+  .photos{grid-template-columns:repeat(3,1fr);gap:2px;padding:0 0 20px}
+  .photos button{border-radius:0}
+  .watch{padding:0 0 30px;gap:0}
+  .stage{border-radius:0;position:sticky;top:52px;z-index:20}
+  .winfo,.upnext{padding:0 12px}
+  .winfo h1{font-size:18px}
+  .upnext{margin-top:18px}
+  .nx{flex-direction:column;gap:8px;margin-bottom:18px}.nx .thumb{width:100%;border-radius:10px}
+  .nx h4{font-size:15px}
+  body{padding-bottom:calc(60px + env(safe-area-inset-bottom))}
+  .bnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;background:#0b0b0cf5;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+  .bnav button{flex:1;height:58px;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:11px;color:var(--mute)}
+  .bnav button span{font-size:20px;line-height:1}
+  .bnav button.on{color:var(--ink)}
 }
-@media(max-width:600px){
-  .logo small,.right .add-t{display:none}
-  .search input{width:80px}
-  .hcopy p{display:none}
-}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 
-<nav>
-  <button class="btn ghost hamb" id="hamb" aria-label="মেনু">☰</button>
+<header id="top">
   <a href="#" class="logo" id="home">Pranto<b>Play</b><small>by Istiak Pranto</small></a>
-  <div class="menu" id="menu">
-    <button data-cat="all" class="on">হোম</button>
-    <button data-cat="মুভি">মুভি</button>
-    <button data-cat="অ্যানিমেশন">অ্যানিমেশন</button>
-    <button data-cat="শর্টস">শর্টস</button>
-    <button data-cat="রিভিউ">রিভিউ</button>
-    <button data-cat="mylist">আমার তালিকা</button>
-  </div>
-  <div class="right">
-    <label class="search"><span aria-hidden="true">⌕</span><input id="q" type="search" placeholder="খুঁজুন…" aria-label="ভিডিও খুঁজুন"></label>
-    <button class="btn" id="addBtn">＋ <span class="add-t">ভিডিও যোগ</span></button>
-  </div>
+  <nav class="menu" id="menu">
+    <button data-tab="home" class="on">Home</button>
+    <button data-tab="movies">Movies</button>
+    <button data-tab="anim">Animation</button>
+    <button data-tab="photos">Photos</button>
+    <button data-tab="mylist">My List</button>
+  </nav>
+  <label class="search"><span aria-hidden="true">⌕</span><input id="q" type="search" placeholder="খুঁজুন…" aria-label="খুঁজুন"></label>
+  <button class="ico" id="sbtn" aria-label="খুঁজুন">⌕</button>
+</header>
+
+<div class="chips" id="chips"></div>
+<section class="watch" id="watch" aria-label="ভিডিও দেখুন"></section>
+<main id="main">
+  <section class="hero" id="hero"><div id="slides"></div><div class="hcopy" id="hcopy"></div><div class="dots" id="dots"></div></section>
+  <div id="rows"></div>
+  <footer>Pranto Play — Istiak Pranto-র ভিডিও প্ল্যাটফর্ম। নমুনা ভিডিও: Blender Foundation-এর ফ্রি ওপেন মুভি।</footer>
+</main>
+
+<nav class="bnav" id="bnav">
+  <button data-tab="home" class="on"><span>⌂</span>হোম</button>
+  <button data-tab="movies"><span>▶</span>মুভি</button>
+  <button data-tab="photos"><span>▦</span>ছবি</button>
+  <button data-tab="mylist"><span>☰</span>আমার তালিকা</button>
 </nav>
 
-<section class="hero" id="hero" aria-label="ফিচার্ড">
-  <div id="slides"></div>
-  <div class="hcopy" id="hcopy"></div>
-  <div class="dots" id="dots"></div>
-</section>
-
-<main id="rows"></main>
-
-<footer>
-  <div><div class="logo">Pranto<b style="color:var(--acc)">Play</b></div>Istiak Pranto-র নিজস্ব ভিডিও প্ল্যাটফর্ম</div>
-  <div>নমুনা ভিডিওগুলো Blender Foundation-এর ওপেন মুভি ও Google-এর স্যাম্পল ক্লিপ — নিজের ভিডিও দিয়ে বদলে নিন।</div>
-</footer>
-
-<!-- player -->
-<div class="ov" id="pov" role="dialog" aria-modal="true" aria-label="ভিডিও প্লেয়ার">
-  <button class="close" id="pclose" aria-label="বন্ধ করুন">✕</button>
-  <div class="player">
-    <video id="vid" controls playsinline preload="metadata"></video>
-    <div class="err" id="verr">ভিডিওটি লোড হচ্ছে না। লিংকটি ঠিক আছে কি না দেখুন।</div>
-    <div class="pinfo">
-      <div>
-        <div class="meta" id="pmeta"></div>
-        <h2 id="ptitle"></h2>
-        <p id="pdesc"></p>
-        <button class="btn ghost" id="plist">＋ আমার তালিকায়</button>
-      </div>
-      <div class="next"><h4>এরপর দেখুন</h4><div id="pnext"></div></div>
-    </div>
-  </div>
-</div>
-
-<!-- add dialog -->
-<div class="ov" id="aov" role="dialog" aria-modal="true" aria-label="ভিডিও যোগ করুন">
-  <form class="dlg" id="aform">
-    <h2>নতুন ভিডিও যোগ করুন</h2>
-    <div class="hint">কম্পিউটার থেকে ফাইল দিন, অথবা .mp4 লিংক দিন।</div>
-    <label for="atitle">নাম</label>
-    <input type="text" id="atitle" required placeholder="যেমন: আমার প্রথম ভ্লগ">
-    <label for="afile">ভিডিও ফাইল</label>
-    <input type="file" id="afile" accept="video/*">
-    <label for="aurl">অথবা ভিডিও লিংক (.mp4)</label>
-    <input type="url" id="aurl" placeholder="https://…/video.mp4">
-    <div class="hint" style="margin-top:8px">লিংকের ভিডিও এই ব্রাউজারে সেভ থাকে। ফাইল থেকে দেওয়া ভিডিও শুধু পেজ খোলা থাকা পর্যন্ত চলে।</div>
-    <div class="acts"><button type="button" class="btn ghost" id="acancel">বাতিল</button><button class="btn">যোগ করুন</button></div>
-  </form>
-</div>
+<div class="lb" id="lb" role="dialog" aria-label="ছবি"><div><img id="lbimg" alt=""><p id="lbcap"></p></div></div>
 
 <script>
 {
-// ===== ভিডিওর তালিকা — এখানে নিজের ভিডিও বসান =====
-const B='https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/';
-const VIDEOS=[
-  {id:'bbb',  t:'বিগ বাক বানি',        en:'Big Buck Bunny',     cat:'অ্যানিমেশন', dur:'৯:৫৬', yr:2008, src:B+'BigBuckBunny.mp4',  img:B+'images/BigBuckBunny.jpg', d:'এক বিশাল নরম মনের খরগোশ, আর তার শান্ত বনকে জ্বালাতন করা তিন দুষ্টু প্রাণী — এবার খরগোশের প্রতিশোধের পালা।', hero:1},
-  {id:'sintel',t:'সিন্টেল',            en:'Sintel',             cat:'মুভি',      dur:'১৪:৪৮', yr:2010, src:B+'Sintel.mp4',        img:B+'images/Sintel.jpg', d:'হারিয়ে যাওয়া ছোট্ট ড্রাগন বন্ধুকে খুঁজতে এক তরুণী একা বেরিয়ে পড়ে বরফ আর মরুভূমির পথে।', hero:1},
-  {id:'tos',  t:'টিয়ার্স অফ স্টিল',     en:'Tears of Steel',     cat:'মুভি',      dur:'১২:১৪', yr:2012, src:B+'TearsOfSteel.mp4',  img:B+'images/TearsOfSteel.jpg', d:'ভবিষ্যতের আমস্টারডামে একদল বিজ্ঞানী রোবটের হাত থেকে পৃথিবী বাঁচাতে অতীতের এক ভাঙা সম্পর্ক জোড়া লাগাতে চায়।', hero:1},
-  {id:'ed',   t:'এলিফ্যান্টস ড্রিম',   en:'Elephants Dream',    cat:'অ্যানিমেশন', dur:'১০:৫৩', yr:2006, src:B+'ElephantsDream.mp4', img:B+'images/ElephantsDream.jpg', d:'এক রহস্যময় যন্ত্রের জগতে দুই মানুষের যাত্রা — একজন সব জানে বলে দাবি করে, অন্যজন কিছুই বিশ্বাস করে না।', hero:1},
-  {id:'blz',  t:'বড় পর্দার আগুন',      en:'For Bigger Blazes',  cat:'শর্টস',     dur:'০:১৫', yr:2013, src:B+'ForBiggerBlazes.mp4', img:B+'images/ForBiggerBlazes.jpg', d:'পনেরো সেকেন্ডের ঝলমলে একটি ক্লিপ।'},
-  {id:'esc',  t:'পালিয়ে যাওয়া',        en:'For Bigger Escapes', cat:'শর্টস',     dur:'০:১৫', yr:2013, src:B+'ForBiggerEscapes.mp4', img:B+'images/ForBiggerEscapes.jpg', d:'রোদ, সমুদ্র আর ছুটির মেজাজের ছোট্ট ক্লিপ।'},
-  {id:'fun',  t:'বড় মজা',              en:'For Bigger Fun',     cat:'শর্টস',     dur:'১:০০', yr:2013, src:B+'ForBiggerFun.mp4',    img:B+'images/ForBiggerFun.jpg', d:'এক মিনিটের হাসিখুশি মুহূর্ত।'},
-  {id:'joy',  t:'জয়রাইড',              en:'For Bigger Joyrides', cat:'শর্টস',    dur:'০:১৫', yr:2013, src:B+'ForBiggerJoyrides.mp4', img:B+'images/ForBiggerJoyrides.jpg', d:'গতি আর রোমাঞ্চের ছোট ক্লিপ।'},
-  {id:'sub',  t:'রাস্তায় ও কাদায় সুবারু', en:'Subaru Outback',   cat:'রিভিউ',     dur:'৯:৫৪', yr:2014, src:B+'SubaruOutbackOnStreetAndDirt.mp4', img:B+'images/SubaruOutbackOnStreetAndDirt.jpg', d:'শহরের রাস্তা আর কাঁচা পথে একটি গাড়ির টেস্ট ড্রাইভ রিভিউ।'},
-  {id:'gti',  t:'ভক্সওয়াগেন GTI রিভিউ', en:'Volkswagen GTI Review', cat:'রিভিউ', dur:'৯:২৪', yr:2014, src:B+'VolkswagenGTIReview.mp4', img:B+'images/VolkswagenGTIReview.jpg', d:'জনপ্রিয় হ্যাচব্যাকটি চালিয়ে দেখা — কেমন পারফরম্যান্স, কেমন আরাম।'}
+const SB='https://xghqbcvjkxwnlrvehwwg.supabase.co', KEY='sb_publishable_BJ6Bfkie0wGotymOsonbZQ_SyS18FN8';
+const yt=(id,t,cat,dur,yr,d,hero)=>({id:'yt-'+id,yt:id,t,cat,dur,yr,d,hero,img:`https://i.ytimg.com/vi/${id}/hqdefault.jpg`,big:`https://i.ytimg.com/vi/${id}/maxresdefault.jpg`});
+const BUILTIN=[
+  yt('eRsGyueVLvQ','সিন্টেল','মুভি','১৪:৪৮',2010,'হারিয়ে যাওয়া ছোট্ট ড্রাগন বন্ধুকে খুঁজতে এক তরুণী একা বেরিয়ে পড়ে বরফ আর মরুভূমির পথে।',1),
+  yt('R6MlUcmOul8','টিয়ার্স অফ স্টিল','মুভি','১২:১৪',2012,'ভবিষ্যতের আমস্টারডামে একদল বিজ্ঞানী রোবটের হাত থেকে পৃথিবী বাঁচাতে অতীতের ভাঙা সম্পর্ক জোড়া লাগাতে চায়।',1),
+  yt('WhWc3b3KhnY','স্প্রিং','অ্যানিমেশন','৭:৪৪',2019,'এক রাখাল মেয়ে আর তার কুকুর মুখোমুখি হয় প্রাচীন আত্মাদের — জীবনের চক্র ফিরিয়ে আনতে।',1),
+  yt('aqz-KE-bpKQ','বিগ বাক বানি','অ্যানিমেশন','১০:৩৪',2008,'এক বিশাল নরম মনের খরগোশ আর তার বনকে জ্বালাতন করা তিন দুষ্টু প্রাণী — এবার প্রতিশোধের পালা।',1),
+  yt('_cMxraX_5RE','স্প্রাইট ফ্রাইট','অ্যানিমেশন','১০:২৯',2021,'বনে ক্যাম্পিং করতে গিয়ে একদল কিশোরের সামনে পড়ে ছোট্ট কিন্তু ভয়ংকর মাশরুম-প্রাণীরা।'),
+  yt('UXqq0ZvbOnk','চার্জ','মুভি','৩:৫০',2022,'এক বুড়ো শিকারি আর একটি রোবটের লড়াই — শেষ শক্তিটুকু কার হাতে থাকবে?'),
+  yt('mN0zPOpADL4','এজেন্ট ৩২৭','মুভি','৩:৫১',2017,'গোপন এজেন্ট ৩২৭ এক নাপিতের দোকানে ছদ্মবেশে ঢোকে — আর শুরু হয় তুলকালাম।'),
+  yt('SkVqJ1SGeL0','কামিনান্দেস ৩','অ্যানিমেশন','২:৩০',2016,'পাতাগোনিয়ার দুষ্টু লামা কোকো আর এক পেঙ্গুইনের মজার বন্ধুত্ব।'),
+  yt('Z4C82eyhwgU','কামিনান্দেস ২','অ্যানিমেশন','২:২৬',2014,'বেড়ার ওপারে সবুজ ঘাস — লামা কোকো সেখানে যাবেই।'),
+  yt('TLkA0RELQ1g','এলিফ্যান্টস ড্রিম','অ্যানিমেশন','১০:৫৩',2006,'এক রহস্যময় যন্ত্রের জগতে দুই মানুষের অদ্ভুত যাত্রা।')
 ];
-
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-
-let custom=store.get('pp_custom',[]);
 let mylist=store.get('pp_list',[]);
-let progress=store.get('pp_prog',{});
-let all=()=>[...custom,...VIDEOS];
-let cat='all', query='', current=null;
+let uploads=[],photos=[],tab='home',chip='সব',query='';
+const all=()=>[...uploads,...BUILTIN];
+const safeUrl=u=>/^https:\/\//.test(u||'')?u:'';
 
-const thumb=(v,cls='')=>v.img
-  ? `<img src="${esc(v.img)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph',textContent:this.dataset.t}))" data-t="${esc(v.t)}">`
-  : `<div class="ph">${esc(v.t)}</div>`;
-
-function card(v){
-  const p=progress[v.id];
-  const pct=p&&p.d?Math.min(100,p.c/p.d*100):0;
-  return `<button class="card" data-id="${esc(v.id)}">
-    <div class="thumb">${thumb(v)}${v.mine?'<span class="badge">আমার</span>':''}${v.dur?`<span class="dur">${esc(v.dur)}</span>`:''}${pct>2?`<span class="prog" style="width:${pct}%"></span>`:''}</div>
-    <div class="cbody"><h3>${esc(v.t)}</h3><p>${esc(v.en||v.cat)}</p></div></button>`;
-}
-function row(title,list,sub=''){
-  if(!list.length) return '';
-  return `<section class="row"><h2>${esc(title)} <span>${esc(sub)}</span></h2>
-   <div class="rail-wrap"><button class="arrow l" aria-label="আগের">‹</button><div class="rail">${list.map(card).join('')}</div><button class="arrow r" aria-label="পরের">›</button></div></section>`;
+async function load(){
+  try{
+    const r=await fetch(`${SB}/rest/v1/pp_media?select=*&order=created_at.desc`,{headers:{apikey:KEY}});
+    if(!r.ok)throw 0;
+    const rows=await r.json();
+    uploads=rows.filter(x=>x.kind==='video').map(x=>({id:'u-'+x.id,t:x.title,cat:x.category||'আপলোড',d:x.description||'',
+      yt:x.youtube_id&&/^[\w-]{11}$/.test(x.youtube_id)?x.youtube_id:null,src:safeUrl(x.url),
+      img:safeUrl(x.thumb_url)||(x.youtube_id?`https://i.ytimg.com/vi/${x.youtube_id}/hqdefault.jpg`:''),
+      yr:new Date(x.created_at).getFullYear(),isNew:1}));
+    photos=rows.filter(x=>x.kind==='photo'&&safeUrl(x.url)).map(x=>({t:x.title,url:x.url}));
+  }catch(e){}
+  renderChips();route();
 }
 
-function render(){
+const thumb=v=>`<div class="thumb">${v.img?`<img src="${esc(v.img)}" alt="" loading="lazy">`:''}${v.dur?`<span class="dur">${esc(v.dur)}</span>`:''}</div>`;
+const card=v=>`<button class="card" data-id="${esc(v.id)}">${thumb(v)}<div class="meta"><div class="av">প</div><div><h3>${esc(v.t)}</h3><p>Pranto Play · ${esc(v.cat)}${v.yr?' · '+esc(v.yr):''}</p></div></div></button>`;
+const row=(t,l)=>l.length?`<section class="row"><h2 class="h">${esc(t)}</h2><div class="rail">${l.map(card).join('')}</div></section>`:'';
+
+function renderChips(){
+  const cats=['সব',...new Set(all().map(v=>v.cat))];
+  $('#chips').innerHTML=cats.map(c=>`<button class="${c===chip?'on':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
+}
+function renderList(){
   const q=query.trim().toLowerCase();
-  const match=v=>!q||(v.t+' '+(v.en||'')+' '+v.cat).toLowerCase().includes(q);
-  const vids=all().filter(match);
-  let html='';
-  if(q){
-    html=row(`"${query}" এর ফলাফল`,vids,`${vids.length}টি`)||`<p class="empty">"${esc(query)}" নামে কিছু পাওয়া যায়নি।</p>`;
-  }else if(cat==='mylist'){
-    const l=vids.filter(v=>mylist.includes(v.id));
-    html=row('আমার তালিকা',l)||'<p class="empty" style="margin-top:24px">তালিকা এখনো ফাঁকা। কোনো ভিডিও খুলে "আমার তালিকায়" চাপুন।</p>';
-  }else if(cat!=='all'){
-    html=row(cat,vids.filter(v=>v.cat===cat));
+  let vids=all().filter(v=>!q||(v.t+' '+v.cat+' '+v.d).toLowerCase().includes(q));
+  const showHero=tab==='home'&&!q&&chip==='সব';
+  $('#hero').style.display=showHero?'':'none';
+  $('#chips').style.display=(tab==='photos')?'none':'';
+  let h='';
+  if(tab==='photos'){
+    h=photos.length?`<section class="row"><h2 class="h">ছবি</h2></section><div class="photos">${photos.map((p,i)=>`<button data-p="${i}" aria-label="${esc(p.t)}"><img src="${esc(p.url)}" alt="${esc(p.t)}" loading="lazy"></button>`).join('')}</div>`
+      :'<p class="empty">এখনো কোনো ছবি আপলোড হয়নি।</p>';
   }else{
-    const cont=vids.filter(v=>{const p=progress[v.id];return p&&p.c>5&&p.c<p.d-5});
-    html=row('দেখা চালিয়ে যান',cont)
-      +row('আমার আপলোড',vids.filter(v=>v.mine))
-      +row('এখন জনপ্রিয়',vids.filter(v=>!v.mine).slice(0,10),'সব ভিডিও')
-      +row('মুভি',vids.filter(v=>v.cat==='মুভি'))
-      +row('অ্যানিমেশন',vids.filter(v=>v.cat==='অ্যানিমেশন'))
-      +row('শর্টস',vids.filter(v=>v.cat==='শর্টস'),'এক মিনিটের কম')
-      +row('রিভিউ',vids.filter(v=>v.cat==='রিভিউ'));
+    if(tab==='movies')vids=vids.filter(v=>v.cat==='মুভি');
+    if(tab==='anim')vids=vids.filter(v=>v.cat==='অ্যানিমেশন');
+    if(tab==='mylist')vids=vids.filter(v=>mylist.includes(v.id));
+    if(chip!=='সব')vids=vids.filter(v=>v.cat===chip);
+    if(tab==='home'&&!q&&chip==='সব'){
+      h=row('নতুন আপলোড',uploads)+row('এখন জনপ্রিয়',BUILTIN.slice(0,6))+row('মুভি',all().filter(v=>v.cat==='মুভি'))+row('অ্যানিমেশন',all().filter(v=>v.cat==='অ্যানিমেশন'));
+    }else{
+      const title=q?`"${query}" এর ফলাফল`:{movies:'মুভি',anim:'অ্যানিমেশন',mylist:'আমার তালিকা'}[tab]||chip;
+      h=vids.length?`<section class="row"><h2 class="h">${esc(title)}</h2></section><div class="grid">${vids.map(card).join('')}</div>`
+        :`<p class="empty">${tab==='mylist'?'তালিকা ফাঁকা। ভিডিও খুলে "সেভ" চাপুন।':'কিছু পাওয়া যায়নি।'}</p>`;
+    }
   }
-  $('#rows').innerHTML=html;
-  $('#hero').style.display=(q||cat!=='all')?'none':'';
+  $('#rows').innerHTML=h;
 }
 
 // hero
-const heroes=VIDEOS.filter(v=>v.hero);
-let hi=0,timer;
-$('#slides').innerHTML=heroes.map((v,i)=>`<div class="slide${i?'':' on'}" style="background-image:url('${esc(v.img)}'),linear-gradient(135deg,#0f7a5c,#0c1210)"></div>`).join('');
+const heroes=BUILTIN.filter(v=>v.hero);let hi=0,timer;
+$('#slides').innerHTML=heroes.map((v,i)=>`<div class="slide${i?'':' on'}" style="background-image:url('${esc(v.big)}'),url('${esc(v.img)}')"></div>`).join('');
 $('#dots').innerHTML=heroes.map((v,i)=>`<button class="${i?'':'on'}" data-i="${i}" aria-label="স্লাইড ${i+1}"></button>`).join('');
 function show(i){
   hi=(i+heroes.length)%heroes.length;const v=heroes[hi];
   document.querySelectorAll('.slide').forEach((s,k)=>s.classList.toggle('on',k===hi));
   document.querySelectorAll('.dots button').forEach((s,k)=>s.classList.toggle('on',k===hi));
-  $('#hcopy').innerHTML=`<span class="tag">${esc(v.cat)}</span><h1>${esc(v.t)}</h1>
-   <div class="meta">${esc(v.en)} · ${esc(v.yr)} · ${esc(v.dur)}</div><p>${esc(v.d)}</p>
-   <button class="btn" data-play="${esc(v.id)}">▶ এখনই দেখুন</button> <button class="btn ghost" data-list="${esc(v.id)}">${mylist.includes(v.id)?'✓ তালিকায় আছে':'＋ আমার তালিকা'}</button>`;
+  $('#hcopy').innerHTML=`<span class="tag">${esc(v.cat)}</span><h1 class="h">${esc(v.t)}</h1><p>${esc(v.d)}</p><button class="btn" data-id="${esc(v.id)}">▶ এখনই দেখুন</button>`;
 }
-const auto=()=>{clearInterval(timer);timer=setInterval(()=>show(hi+1),6000)};
-show(0);auto();
-$('#dots').addEventListener('click',e=>{const b=e.target.closest('button');if(b){show(+b.dataset.i);auto()}});
-$('#hcopy').addEventListener('click',e=>{
-  const p=e.target.closest('[data-play]'),l=e.target.closest('[data-list]');
-  if(p)openPlayer(p.dataset.play);
-  if(l){toggleList(l.dataset.list);show(hi)}
-});
+show(0);timer=setInterval(()=>show(hi+1),6000);
+$('#dots').addEventListener('click',e=>{const b=e.target.closest('button');if(b){show(+b.dataset.i);clearInterval(timer);timer=setInterval(()=>show(hi+1),6000)}});
 
-// rails
-$('#rows').addEventListener('click',e=>{
-  const c=e.target.closest('.card');if(c)return openPlayer(c.dataset.id);
-  const a=e.target.closest('.arrow');
-  if(a){const r=a.parentElement.querySelector('.rail');r.scrollBy({left:(a.classList.contains('r')?1:-1)*r.clientWidth*.85,behavior:'smooth'})}
-});
-
-// list
-function toggleList(id){
-  mylist=mylist.includes(id)?mylist.filter(x=>x!==id):[...mylist,id];
-  store.set('pp_list',mylist);
+// watch
+function watch(id){
+  const v=all().find(x=>x.id===id);if(!v){location.hash='';return}
+  const player=v.yt?`<iframe src="https://www.youtube-nocookie.com/embed/${esc(v.yt)}?autoplay=1&rel=0&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="${esc(v.t)}"></iframe>`
+    :`<video src="${esc(v.src)}" controls autoplay playsinline ${v.img?`poster="${esc(v.img)}"`:''}></video>`;
+  const saved=mylist.includes(v.id);
+  const next=all().filter(x=>x.id!==v.id).slice(0,12);
+  $('#watch').innerHTML=`<div><div class="stage">${player}</div><div class="winfo"><h1>${esc(v.t)}</h1>
+    <div class="wbar"><div class="chan"><div class="av">প</div><div><b>Pranto Play</b><small>Istiak Pranto</small></div></div>
+    <button class="btn ghost" id="save">${saved?'✓ সেভ করা':'＋ সেভ'}</button><button class="btn ghost" id="share">↗ শেয়ার</button></div>
+    <div class="desc"><b>${esc(v.cat)}${v.yr?' · '+esc(v.yr):''}${v.dur?' · '+esc(v.dur):''}</b>${esc(v.d)}</div></div></div>
+    <aside class="upnext"><h3>এরপর দেখুন</h3>${next.map(x=>`<button class="nx" data-id="${esc(x.id)}">${thumb(x)}<div><h4>${esc(x.t)}</h4><p>Pranto Play · ${esc(x.cat)}</p></div></button>`).join('')}</aside>`;
+  document.body.classList.add('watching');scrollTo({top:0});
+  const vid=$('#watch video');
+  if(vid)vid.addEventListener('ended',()=>{if(next[0])location.hash='v-'+next[0].id});
 }
-
-// player
-const vid=$('#vid');
-function openPlayer(id){
-  const v=all().find(x=>x.id===id);if(!v)return;
-  current=v;$('#verr').style.display='none';
-  vid.src=v.src;
-  const p=progress[v.id];
-  vid.onloadedmetadata=()=>{if(p&&p.c<p.d-5)vid.currentTime=p.c};
-  $('#ptitle').textContent=v.t;
-  $('#pmeta').textContent=[v.cat,v.yr,v.dur].filter(Boolean).join(' · ');
-  $('#pdesc').textContent=v.d||'';
-  $('#plist').textContent=mylist.includes(v.id)?'✓ তালিকায় আছে':'＋ আমার তালিকায়';
-  const nx=all().filter(x=>x.id!==v.id).slice(0,5);
-  $('#pnext').innerHTML=nx.map(x=>`<button class="nitem" data-id="${esc(x.id)}">${x.img?`<img src="${esc(x.img)}" alt="">`:'<span class="nb"></span>'}<span><b>${esc(x.t)}</b><br><small style="color:var(--mute)">${esc(x.dur||x.cat)}</small></span></button>`).join('');
-  $('#pov').classList.add('on');document.body.style.overflow='hidden';
-  vid.play().catch(()=>{});
+function route(){
+  const m=location.hash.match(/^#v-(.+)$/);
+  if(m)watch(decodeURIComponent(m[1]));
+  else{document.body.classList.remove('watching');$('#watch').innerHTML='';renderList()}
 }
-function closePlayer(){
-  vid.pause();saveProg();$('#pov').classList.remove('on');document.body.style.overflow='';render();
-}
-let lastSave=0;
-function saveProg(){
-  if(!current||!vid.duration)return;
-  progress[current.id]={c:vid.currentTime,d:vid.duration};
-  if(!current.blob)store.set('pp_prog',progress);
-}
-vid.addEventListener('timeupdate',()=>{if(Date.now()-lastSave>3000){lastSave=Date.now();saveProg()}});
-vid.addEventListener('ended',()=>{saveProg();const n=$('#pnext .nitem');if(n)openPlayer(n.dataset.id)});
-vid.addEventListener('error',()=>{if(vid.getAttribute('src'))$('#verr').style.display='block'});
-$('#pclose').onclick=closePlayer;
-$('#pov').addEventListener('click',e=>{
-  if(e.target.id==='pov')closePlayer();
-  const n=e.target.closest('.nitem');if(n){saveProg();openPlayer(n.dataset.id)}
-});
-$('#plist').onclick=()=>{toggleList(current.id);$('#plist').textContent=mylist.includes(current.id)?'✓ তালিকায় আছে':'＋ আমার তালিকায়'};
+addEventListener('hashchange',route);
 
-// add video
-const aov=$('#aov');
-$('#addBtn').onclick=()=>{aov.classList.add('on');$('#atitle').focus()};
-$('#acancel').onclick=()=>aov.classList.remove('on');
-aov.addEventListener('click',e=>{if(e.target===aov)aov.classList.remove('on')});
-$('#aform').addEventListener('submit',e=>{
-  e.preventDefault();
-  const t=$('#atitle').value.trim(),f=$('#afile').files[0],u=$('#aurl').value.trim();
-  if(!t||(!f&&!u)){$('#aurl').setCustomValidity('একটা ফাইল বা লিংক দিন');$('#aurl').reportValidity();return}
-  const v={id:'u'+Date.now(),t,cat:'আমার আপলোড',mine:1,d:'আপনার যোগ করা ভিডিও।',src:f?URL.createObjectURL(f):u,blob:!!f};
-  custom=[v,...custom];
-  store.set('pp_custom',custom.filter(x=>!x.blob));
-  e.target.reset();aov.classList.remove('on');cat='all';setMenu();render();
+// events
+document.addEventListener('click',e=>{
+  const c=e.target.closest('[data-id]');
+  if(c&&!c.closest('#chips')){location.hash='v-'+c.dataset.id;return}
+  const t=e.target.closest('[data-tab]');
+  if(t){tab=t.dataset.tab;chip='সব';query='';$('#q').value='';
+    document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+    renderChips();if(location.hash)location.hash='';else route();scrollTo({top:0});return}
+  const ch=e.target.closest('[data-c]');
+  if(ch){chip=ch.dataset.c;renderChips();renderList();return}
+  const p=e.target.closest('[data-p]');
+  if(p){const ph=photos[+p.dataset.p];$('#lbimg').src=ph.url;$('#lbcap').textContent=ph.t;$('#lb').classList.add('on');return}
+  if(e.target.closest('#lb'))$('#lb').classList.remove('on');
+  if(e.target.id==='save'){const id=location.hash.slice(3);mylist=mylist.includes(id)?mylist.filter(x=>x!==id):[...mylist,id];store.set('pp_list',mylist);e.target.textContent=mylist.includes(id)?'✓ সেভ করা':'＋ সেভ'}
+  if(e.target.id==='share'){navigator.clipboard?.writeText(location.href).then(()=>e.target.textContent='✓ লিংক কপি হয়েছে',()=>{})}
 });
-$('#aurl').addEventListener('input',e=>e.target.setCustomValidity(''));
+$('#home').onclick=e=>{e.preventDefault();document.querySelector('[data-tab=home]').click()};
+$('#sbtn').onclick=()=>{$('#top').classList.add('searching');$('#q').focus()};
+$('#q').addEventListener('blur',()=>{if(!query)$('#top').classList.remove('searching')});
+$('#q').addEventListener('input',e=>{query=e.target.value;if(location.hash)location.hash='';else renderList()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#lb').classList.remove('on')});
 
-// nav
-function setMenu(){document.querySelectorAll('#menu button').forEach(b=>b.classList.toggle('on',b.dataset.cat===cat))}
-$('#menu').addEventListener('click',e=>{
-  const b=e.target.closest('button');if(!b)return;
-  cat=b.dataset.cat;query='';$('#q').value='';setMenu();render();$('#menu').classList.remove('open');scrollTo({top:0});
-});
-$('#hamb').onclick=()=>$('#menu').classList.toggle('open');
-$('#home').onclick=e=>{e.preventDefault();cat='all';query='';$('#q').value='';setMenu();render();scrollTo({top:0})};
-$('#q').addEventListener('input',e=>{query=e.target.value;render()});
-document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'){if($('#pov').classList.contains('on'))closePlayer();aov.classList.remove('on')}
-});
-addEventListener('beforeunload',saveProg);
-
-render();
+renderChips();route();load();
 }
 </script>
 </body>
