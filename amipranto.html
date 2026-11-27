@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>অ্যাডমিন — Pranto Play</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Anek+Bangla:wght@800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0b0c;--panel:#17171a;--line:#2a2a30;--ink:#f4f1ea;--mute:#a3a3ad;--acc:#f2a516;--ok:#2fbf71;--bad:#ff6b5a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hind Siliguri",system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+header{display:flex;align-items:center;gap:12px;padding:14px max(4vw,16px);border-bottom:1px solid var(--line)}
+.logo{font:800 22px "Anek Bangla"}.logo b{color:var(--acc)}
+header small{color:var(--mute)}header .r{margin-left:auto;display:flex;gap:8px;align-items:center}
+.wrap{max-width:760px;margin:0 auto;padding:24px 16px 60px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px}
+h1{font:800 28px "Anek Bangla";margin:0 0 6px}
+p.sub{color:var(--mute);margin:0 0 18px}
+label{display:block;font-weight:600;margin:14px 0 6px}
+input[type=text],input[type=email],input[type=url],select,textarea{width:100%;min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:10px 12px;font-size:16px}
+textarea{min-height:90px;resize:vertical}
+input[type=file]{width:100%;padding:12px;border:1px dashed var(--line);border-radius:10px;background:var(--bg)}
+.btn{height:46px;padding:0 20px;border-radius:999px;border:0;background:var(--acc);color:#1b1300;font-weight:700;cursor:pointer}
+.btn.ghost{background:#ffffff14;color:var(--ink)}.btn:disabled{opacity:.5;cursor:wait}
+.tabs{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+.tabs button{height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:none;font-weight:600;cursor:pointer}
+.tabs button.on{background:var(--ink);color:#111;border-color:var(--ink)}
+.seg{display:flex;gap:6px;margin-top:6px}.seg label{margin:0;flex:1;display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;font-weight:500}
+.hint{font-size:13px;color:var(--mute);margin-top:4px}
+.msg{margin-top:14px;padding:10px 14px;border-radius:10px;display:none}
+.msg.ok{display:block;background:#123d26;color:#bff3d4}.msg.bad{display:block;background:#4a1912;color:#ffd6cf}
+.list{display:grid;gap:10px}
+.item{display:flex;gap:12px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px}
+.item img,.item .ph{width:110px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:#26262b;flex:none}
+.item div{flex:1}.item b{display:block}.item small{color:var(--mute)}
+.del{border:0;background:#ffffff10;color:var(--bad);height:40px;padding:0 14px;border-radius:999px;cursor:pointer}
+.hide{display:none!important}
+.bar{height:6px;background:#26262b;border-radius:6px;overflow:hidden;margin-top:12px}.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+@media(max-width:600px){header small{display:none}.item img,.item .ph{width:84px}}
+</style>
+</head>
+<body>
+<header><div class="logo">Pranto<b>Play</b></div><small>অ্যাডমিন প্যানেল</small>
+  <div class="r"><a class="btn ghost" href="/" style="display:inline-flex;align-items:center;text-decoration:none">সাইট দেখুন</a><button class="btn ghost hide" id="out">লগআউট</button></div></header>
+
+<div class="wrap">
+  <!-- login -->
+  <section class="card" id="login">
+    <h1>অ্যাডমিন লগইন</h1>
+    <p class="sub">এই পেজ শুধু সাইটের মালিকের জন্য। ইমেইল দিন — একটা লগইন লিংক যাবে, পাসওয়ার্ড লাগবে না।</p>
+    <form id="lform"><label for="email">ইমেইল</label><input type="email" id="email" required autocomplete="email" placeholder="you@gmail.com">
+      <div style="margin-top:16px"><button class="btn" id="lbtn">লগইন লিংক পাঠান</button></div></form>
+    <div class="msg" id="lmsg"></div>
+  </section>
+
+  <!-- denied -->
+  <section class="card hide" id="denied"><h1>অনুমতি নেই</h1><p class="sub">এই অ্যাকাউন্ট দিয়ে আপলোড করা যাবে না। শুধু সাইটের মালিক আপলোড করতে পারেন।</p></section>
+
+  <!-- panel -->
+  <section class="hide" id="panel">
+    <div class="tabs"><button data-t="v" class="on">ভিডিও আপলোড</button><button data-t="p">ছবি আপলোড</button><button data-t="l">সব কনটেন্ট</button></div>
+
+    <form class="card" id="vform">
+      <h1>নতুন ভিডিও</h1>
+      <label for="vt">নাম</label><input type="text" id="vt" required maxlength="140">
+      <label for="vd">বিবরণ</label><textarea id="vd" maxlength="2000"></textarea>
+      <label for="vc">ক্যাটাগরি</label>
+      <select id="vc"><option>মুভি</option><option>অ্যানিমেশন</option><option>নাটক</option><option>গান</option><option>ভ্লগ</option><option>নিউজ</option><option>অন্যান্য</option></select>
+      <label>ভিডিও কোথা থেকে?</label>
+      <div class="seg"><label><input type="radio" name="src" value="yt" checked> YouTube লিংক</label><label><input type="radio" name="src" value="file"> ফাইল আপলোড</label></div>
+      <div id="ytbox"><label for="vy">YouTube লিংক</label><input type="url" id="vy" placeholder="https://youtu.be/…"><div class="hint">বড় ভিডিওর জন্য এটাই ভালো — জায়গা লাগে না, দ্রুত চলে।</div></div>
+      <div id="filebox" class="hide"><label for="vf">ভিডিও ফাইল (.mp4, সর্বোচ্চ ৫০ MB)</label><input type="file" id="vf" accept="video/mp4,video/webm"></div>
+      <label for="vth">থাম্বনেইল ছবি (ঐচ্ছিক)</label><input type="file" id="vth" accept="image/*"><div class="hint">YouTube ভিডিওর থাম্বনেইল না দিলে YouTube-এরটাই দেখাবে।</div>
+      <div class="bar hide" id="vbar"><i></i></div>
+      <div style="margin-top:18px"><button class="btn" id="vbtn">আপলোড করুন</button></div>
+      <div class="msg" id="vmsg"></div>
+    </form>
+
+    <form class="card hide" id="pform">
+      <h1>নতুন ছবি</h1>
+      <label for="pt">ক্যাপশন</label><input type="text" id="pt" maxlength="140" placeholder="ঐচ্ছিক">
+      <label for="pf">ছবি (একসাথে কয়েকটা দেওয়া যাবে, প্রতিটা ১০ MB পর্যন্ত)</label><input type="file" id="pf" accept="image/*" multiple required>
+      <div class="bar hide" id="pbar"><i></i></div>
+      <div style="margin-top:18px"><button class="btn" id="pbtn">আপলোড করুন</button></div>
+      <div class="msg" id="pmsg"></div>
+    </form>
+
+    <section class="card hide" id="lsec"><h1>সব কনটেন্ট</h1><p class="sub" id="lcount"></p><div class="list" id="list"></div></section>
+  </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+const sb=supabase.createClient('https://xghqbcvjkxwnlrvehwwg.supabase.co','sb_publishable_BJ6Bfkie0wGotymOsonbZQ_SyS18FN8');
+const B='pp-media';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const msg=(el,t,ok)=>{el.textContent=t;el.className='msg '+(ok?'ok':'bad')};
+const show=id=>['login','denied','panel'].forEach(x=>$('#'+x).classList.toggle('hide',x!==id));
+const ytId=u=>{const m=String(u).match(/(?:youtu\.be\/|v=|shorts\/|embed\/|live\/)([\w-]{11})/);return m?m[1]:null};
+const pubUrl=p=>sb.storage.from(B).getPublicUrl(p).data.publicUrl;
+const ext=f=>(f.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,'');
+const path=(dir,f)=>`${dir}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.${ext(f)}`;
+
+async function check(){
+  const {data:{session}}=await sb.auth.getSession();
+  $('#out').classList.toggle('hide',!session);
+  if(!session)return show('login');
+  const {data:ok}=await sb.rpc('pp_is_admin');
+  if(!ok)return show('denied');
+  show('panel');loadList();
+}
+sb.auth.onAuthStateChange(()=>check());
+
+$('#lform').addEventListener('submit',async e=>{
+  e.preventDefault();$('#lbtn').disabled=true;
+  const email=$('#email').value.trim().toLowerCase();
+  const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+'/amipranto',shouldCreateUser:email==='prantomd294@gmail.com'}});
+  $('#lbtn').disabled=false;
+  error?msg($('#lmsg'),'লিংক পাঠানো যায়নি: '+error.message,0):msg($('#lmsg'),'ইমেইল চেক করুন — লগইন লিংক পাঠানো হয়েছে। লিংকে চাপলে এখানে ফিরে আসবেন।',1);
+});
+$('#out').onclick=async()=>{await sb.auth.signOut();check()};
+
+// tabs
+document.querySelector('.tabs').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  $('#vform').classList.toggle('hide',b.dataset.t!=='v');$('#pform').classList.toggle('hide',b.dataset.t!=='p');$('#lsec').classList.toggle('hide',b.dataset.t!=='l');
+  if(b.dataset.t==='l')loadList();
+});
+document.querySelectorAll('input[name=src]').forEach(r=>r.addEventListener('change',()=>{
+  const f=document.querySelector('input[name=src]:checked').value==='file';
+  $('#ytbox').classList.toggle('hide',f);$('#filebox').classList.toggle('hide',!f);
+}));
+const bar=(el,p)=>{el.classList.toggle('hide',p==null);el.firstElementChild.style.width=(p||0)+'%'};
+
+// video upload
+$('#vform').addEventListener('submit',async e=>{
+  e.preventDefault();const m=$('#vmsg');m.className='msg';
+  const isFile=document.querySelector('input[name=src]:checked').value==='file';
+  const vf=$('#vf').files[0],th=$('#vth').files[0];
+  let youtube_id=null,url=null,thumb_url=null;
+  if(isFile){
+    if(!vf)return msg(m,'একটা ভিডিও ফাইল দিন।',0);
+    if(vf.size>50*1024*1024)return msg(m,'ফাইলটা ৫০ MB-র বেশি। বড় ভিডিও YouTube-এ আপলোড করে লিংক দিন।',0);
+  }else{youtube_id=ytId($('#vy').value);if(!youtube_id)return msg(m,'সঠিক YouTube লিংক দিন।',0)}
+  $('#vbtn').disabled=true;bar($('#vbar'),10);
+  try{
+    if(isFile){const p=path('videos',vf);const {error}=await sb.storage.from(B).upload(p,vf,{contentType:vf.type});if(error)throw error;url=pubUrl(p)}
+    bar($('#vbar'),70);
+    if(th){const p=path('thumbs',th);const {error}=await sb.storage.from(B).upload(p,th,{contentType:th.type});if(error)throw error;thumb_url=pubUrl(p)}
+    const {error}=await sb.from('pp_media').insert({kind:'video',title:$('#vt').value.trim(),description:$('#vd').value.trim(),category:$('#vc').value,youtube_id,url,thumb_url});
+    if(error)throw error;
+    bar($('#vbar'),100);msg(m,'✓ ভিডিও যোগ হয়েছে — সাইটে এখনই দেখা যাবে।',1);e.target.reset();$('#ytbox').classList.remove('hide');$('#filebox').classList.add('hide');
+  }catch(err){msg(m,'আপলোড হয়নি: '+(err.message||err),0)}
+  $('#vbtn').disabled=false;setTimeout(()=>bar($('#vbar'),null),1200);
+});
+
+// photo upload
+$('#pform').addEventListener('submit',async e=>{
+  e.preventDefault();const m=$('#pmsg');m.className='msg';
+  const files=[...$('#pf').files];if(!files.length)return msg(m,'ছবি বাছাই করুন।',0);
+  const big=files.find(f=>f.size>10*1024*1024);if(big)return msg(m,`"${big.name}" ১০ MB-র বেশি।`,0);
+  $('#pbtn').disabled=true;let done=0;
+  try{
+    for(const f of files){
+      const p=path('photos',f);const {error}=await sb.storage.from(B).upload(p,f,{contentType:f.type});if(error)throw error;
+      const r=await sb.from('pp_media').insert({kind:'photo',title:$('#pt').value.trim()||f.name.replace(/\.[^.]+$/,''),url:pubUrl(p)});if(r.error)throw r.error;
+      bar($('#pbar'),++done/files.length*100);
+    }
+    msg(m,`✓ ${done}টা ছবি যোগ হয়েছে।`,1);e.target.reset();
+  }catch(err){msg(m,`${done}টা হয়েছে, তারপর আটকে গেছে: `+(err.message||err),0)}
+  $('#pbtn').disabled=false;setTimeout(()=>bar($('#pbar'),null),1200);
+});
+
+// list + delete
+let rows=[];
+async function loadList(){
+  const {data,error}=await sb.from('pp_media').select('*').order('created_at',{ascending:false});
+  if(error){$('#list').textContent='লোড হয়নি: '+error.message;return}
+  rows=data;$('#lcount').textContent=`${data.filter(r=>r.kind==='video').length}টা ভিডিও, ${data.filter(r=>r.kind==='photo').length}টা ছবি`;
+  $('#list').innerHTML=data.length?data.map(r=>{
+    const img=r.kind==='photo'?r.url:(r.thumb_url||(r.youtube_id?`https://i.ytimg.com/vi/${r.youtube_id}/mqdefault.jpg`:''));
+    return `<div class="item">${img?`<img src="${esc(img)}" alt="">`:'<span class="ph"></span>'}<div><b>${esc(r.title)}</b><small>${r.kind==='video'?'ভিডিও · '+esc(r.category||''):'ছবি'} · ${new Date(r.created_at).toLocaleDateString('bn-BD')}</small></div><button class="del" data-id="${esc(r.id)}">মুছুন</button></div>`}).join('')
+    :'<p class="sub">এখনো কিছু আপলোড হয়নি।</p>';
+}
+$('#list').addEventListener('click',async e=>{
+  const b=e.target.closest('.del');if(!b)return;
+  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='নিশ্চিত? আবার চাপুন';return}
+  const r=rows.find(x=>x.id===b.dataset.id);b.disabled=true;
+  const paths=[r.url,r.thumb_url].filter(u=>u&&u.includes('/'+B+'/')).map(u=>decodeURIComponent(u.split('/'+B+'/')[1]));
+  if(paths.length)await sb.storage.from(B).remove(paths);
+  const {error}=await sb.from('pp_media').delete().eq('id',r.id);
+  if(error){b.textContent='হয়নি';b.disabled=false}else loadList();
+});
+
+check();
+}
+</script>
+</body>
+</html>

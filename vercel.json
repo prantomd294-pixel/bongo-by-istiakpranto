@@ -1,6 +1,6 @@
 {
   "cleanUrls": true,
   "headers": [
-    { "source": "/admin", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] }
+    { "source": "/amipranto", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] }
   ]
 }
