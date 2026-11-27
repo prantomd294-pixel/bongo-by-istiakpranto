@@ -81,7 +81,7 @@ input[type=file]{width:100%;padding:12px;border:1px dashed var(--line);border-ra
       <label>ভিডিও কোথা থেকে?</label>
       <div class="seg"><label><input type="radio" name="src" value="yt" checked> YouTube লিংক</label><label><input type="radio" name="src" value="file"> ফাইল আপলোড</label></div>
       <div id="ytbox"><label for="vy">YouTube লিংক</label><input type="url" id="vy" placeholder="https://youtu.be/…"><div class="hint">বড় ভিডিওর জন্য এটাই ভালো — জায়গা লাগে না, দ্রুত চলে।</div></div>
-      <div id="filebox" class="hide"><label for="vf">ভিডিও ফাইল (.mp4, সর্বোচ্চ ৫০ MB)</label><input type="file" id="vf" accept="video/mp4,video/webm"></div>
+      <div id="filebox" class="hide"><label for="vf">ভিডিও ফাইল (.mp4 / .ts / .webm, সর্বোচ্চ ৫০ MB)</label><input type="file" id="vf" accept="video/mp4,video/webm,video/mp2t,.ts,.mp4,.webm"></div>
       <label for="vth">থাম্বনেইল ছবি (ঐচ্ছিক)</label><input type="file" id="vth" accept="image/*"><div class="prev" id="vprev"></div><div class="hint">ছবি কপি করে এখানে <b>Ctrl+V</b> চাপলেও থাম্বনেইল হয়ে যাবে। না দিলে YouTube-এরটাই দেখাবে।</div>
       <div class="bar hide" id="vbar"><i></i></div>
       <div style="margin-top:18px"><button class="btn" id="vbtn">আপলোড করুন</button></div>
@@ -190,7 +190,7 @@ $('#vform').addEventListener('submit',async e=>{
   }else{youtube_id=ytId($('#vy').value);if(!youtube_id)return msg(m,'সঠিক YouTube লিংক দিন।',0)}
   $('#vbtn').disabled=true;bar($('#vbar'),10);
   try{
-    if(isFile){const p=path('videos',vf);const {error}=await sb.storage.from(B).upload(p,vf,{contentType:vf.type});if(error)throw error;url=pubUrl(p)}
+    if(isFile){const p=path('videos',vf);const ct=ext(vf)==='ts'?'video/mp2t':(vf.type||'video/mp4');const {error}=await sb.storage.from(B).upload(p,vf,{contentType:ct});if(error)throw error;url=pubUrl(p)}
     bar($('#vbar'),70);
     if(th){const p=path('thumbs',th);const {error}=await sb.storage.from(B).upload(p,th,{contentType:th.type});if(error)throw error;thumb_url=pubUrl(p)}
     const {error}=await sb.from('pp_media').insert({kind:'video',title:$('#vt').value.trim(),description:$('#vd').value.trim(),category:$('#vc').value.trim(),youtube_id,url,thumb_url});

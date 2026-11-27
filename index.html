@@ -168,6 +168,7 @@ footer{border-top:1px solid var(--line);padding:24px max(3vw,14px);color:var(--m
 
 <div class="lb" id="lb" role="dialog" aria-label="ছবি"><div><img id="lbimg" alt=""><p id="lbcap"></p></div></div>
 
+<script src="https://cdn.jsdelivr.net/npm/mpegts.js@1.7.3/dist/mpegts.js"></script>
 <script>
 {
 const SB='https://xghqbcvjkxwnlrvehwwg.supabase.co', KEY='sb_publishable_BJ6Bfkie0wGotymOsonbZQ_SyS18FN8';
@@ -184,7 +185,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let mylist=store.get('pp_list',[]);
-let banner=null,uploads=[],photos=[],tab='home',chip='সব',query='';
+let tsPlayer=null,banner=null,uploads=[],photos=[],tab='home',chip='সব',query='';
 const all=()=>[...uploads,...BUILTIN];
 const safeUrl=u=>/^https:\/\//.test(u||'')?u:'';
 
@@ -264,12 +265,20 @@ function watch(id){
     <aside class="upnext"><h3>${same.length?"প্লেলিস্ট: "+esc(v.cat):"এরপর দেখুন"}</h3>${next.map(x=>`<button class="nx" data-id="${esc(x.id)}">${thumb(x)}<div><h4>${esc(x.t)}</h4><p>${esc(x.by||'Pranto Play')} · ${esc(x.dur||x.cat)}</p></div></button>`).join('')}</aside>`;
   document.body.classList.add('watching');$('#top').classList.add('solid');scrollTo({top:0});
   const vid=$('#watch video');
+  if(tsPlayer){try{tsPlayer.destroy()}catch(e){}tsPlayer=null}
+  if(vid&&/\.ts(\?|$)/i.test(v.src)&&!vid.canPlayType('video/mp2t')){
+    if(window.mpegts&&mpegts.isSupported()){
+      vid.removeAttribute('src');
+      tsPlayer=mpegts.createPlayer({type:'mpegts',isLive:false,url:v.src});
+      tsPlayer.attachMediaElement(vid);tsPlayer.load();vid.play().catch(()=>{});
+    }else $('#watch .stage').insertAdjacentHTML('beforeend','<p style="position:absolute;inset:auto 0 0 0;margin:0;padding:10px;background:#000c;font-size:14px">এই ব্রাউজারে .ts ভিডিও চলে না — কম্পিউটারের Chrome-এ দেখুন।</p>');
+  }
   if(vid)vid.addEventListener('ended',()=>{if(next[0])location.hash='v-'+next[0].id});
 }
 function route(){
   const m=location.hash.match(/^#v-(.+)$/);
   if(m)watch(decodeURIComponent(m[1]));
-  else{document.body.classList.remove('watching');$('#watch').innerHTML='';renderList()}
+  else{if(tsPlayer){try{tsPlayer.destroy()}catch(e){}tsPlayer=null}document.body.classList.remove('watching');$('#watch').innerHTML='';renderList()}
 }
 addEventListener('hashchange',route);
 
