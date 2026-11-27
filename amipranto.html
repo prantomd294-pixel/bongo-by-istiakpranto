@@ -143,7 +143,7 @@ async function check(){
   if(!ok)return show('denied');
   show('panel');loadList();
 }
-sb.auth.onAuthStateChange(()=>check());
+sb.auth.onAuthStateChange(()=>setTimeout(check,0)); // defer: calling supabase inside this callback deadlocks
 
 $('#lform').addEventListener('submit',async e=>{
   e.preventDefault();
