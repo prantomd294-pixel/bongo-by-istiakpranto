@@ -52,9 +52,11 @@ input[type=file]{width:100%;padding:12px;border:1px dashed var(--line);border-ra
   <!-- login -->
   <section class="card" id="login">
     <h1>অ্যাডমিন লগইন</h1>
-    <p class="sub">এই পেজ শুধু সাইটের মালিকের জন্য। ইমেইল দিন — একটা লগইন লিংক যাবে, পাসওয়ার্ড লাগবে না।</p>
-    <form id="lform"><label for="email">ইমেইল</label><input type="email" id="email" required autocomplete="email" placeholder="you@gmail.com">
-      <div style="margin-top:16px"><button class="btn" id="lbtn">লগইন লিংক পাঠান</button></div></form>
+    <p class="sub">এই পেজ শুধু সাইটের মালিকের জন্য।</p>
+    <form id="lform"><label for="email">ইমেইল</label><input type="email" id="email" required autocomplete="username" placeholder="you@gmail.com">
+      <label for="pass">পাসওয়ার্ড</label><input type="password" id="pass" autocomplete="current-password" style="width:100%;min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:10px 12px;font-size:16px">
+      <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="lbtn">লগইন</button><button type="button" class="btn ghost" id="mlbtn">ইমেইলে লগইন লিংক নিন</button></div>
+      <div class="hint">প্রথমবার বা পাসওয়ার্ড ভুলে গেলে "ইমেইলে লগইন লিংক নিন" চাপুন।</div></form>
     <div class="msg" id="lmsg"></div>
   </section>
 
@@ -63,7 +65,7 @@ input[type=file]{width:100%;padding:12px;border:1px dashed var(--line);border-ra
 
   <!-- panel -->
   <section class="hide" id="panel">
-    <div class="tabs"><button data-t="v" class="on">ভিডিও আপলোড</button><button data-t="p">ছবি আপলোড</button><button data-t="l">সব কনটেন্ট</button></div>
+    <div class="tabs"><button data-t="v" class="on">ভিডিও আপলোড</button><button data-t="p">ছবি আপলোড</button><button data-t="l">সব কনটেন্ট</button><button data-t="s">পাসওয়ার্ড</button></div>
 
     <form class="card" id="vform">
       <h1>নতুন ভিডিও</h1>
@@ -88,6 +90,15 @@ input[type=file]{width:100%;padding:12px;border:1px dashed var(--line);border-ra
       <div class="bar hide" id="pbar"><i></i></div>
       <div style="margin-top:18px"><button class="btn" id="pbtn">আপলোড করুন</button></div>
       <div class="msg" id="pmsg"></div>
+    </form>
+
+    <form class="card hide" id="sform">
+      <h1>পাসওয়ার্ড সেট করুন</h1>
+      <p class="sub">এরপর থেকে ইমেইল + পাসওয়ার্ড দিয়ে সরাসরি লগইন করতে পারবেন। কমপক্ষে ১০ অক্ষর দিন — অক্ষর, সংখ্যা আর চিহ্ন মিলিয়ে।</p>
+      <label for="np">নতুন পাসওয়ার্ড</label><input type="password" id="np" required minlength="10" autocomplete="new-password" style="width:100%;min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:10px 12px;font-size:16px">
+      <label for="np2">আবার লিখুন</label><input type="password" id="np2" required minlength="10" autocomplete="new-password" style="width:100%;min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:10px 12px;font-size:16px">
+      <div style="margin-top:18px"><button class="btn" id="sbtn">সেভ করুন</button></div>
+      <div class="msg" id="smsg"></div>
     </form>
 
     <section class="card hide" id="lsec"><h1>সব কনটেন্ট</h1><p class="sub" id="lcount"></p><div class="list" id="list"></div></section>
@@ -119,10 +130,19 @@ async function check(){
 sb.auth.onAuthStateChange(()=>check());
 
 $('#lform').addEventListener('submit',async e=>{
-  e.preventDefault();$('#lbtn').disabled=true;
+  e.preventDefault();
+  const pw=$('#pass').value;
+  if(!pw){$('#mlbtn').click();return}
+  $('#lbtn').disabled=true;
+  const {error}=await sb.auth.signInWithPassword({email:$('#email').value.trim().toLowerCase(),password:pw});
+  $('#lbtn').disabled=false;$('#pass').value='';
+  if(error)msg($('#lmsg'),'লগইন হয়নি — ইমেইল বা পাসওয়ার্ড ভুল। পাসওয়ার্ড সেট না করে থাকলে ইমেইলে লিংক নিন।',0);
+});
+$('#mlbtn').addEventListener('click',async()=>{
+  if(!$('#email').reportValidity())return;$('#mlbtn').disabled=true;
   const email=$('#email').value.trim().toLowerCase();
   const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+'/amipranto',shouldCreateUser:email==='prantomd294@gmail.com'}});
-  $('#lbtn').disabled=false;
+  $('#mlbtn').disabled=false;
   error?msg($('#lmsg'),'লিংক পাঠানো যায়নি: '+error.message,0):msg($('#lmsg'),'ইমেইল চেক করুন — লগইন লিংক পাঠানো হয়েছে। লিংকে চাপলে এখানে ফিরে আসবেন।',1);
 });
 $('#out').onclick=async()=>{await sb.auth.signOut();check()};
@@ -131,7 +151,7 @@ $('#out').onclick=async()=>{await sb.auth.signOut();check()};
 document.querySelector('.tabs').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;thTarget=null;
   document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
-  $('#vform').classList.toggle('hide',b.dataset.t!=='v');$('#pform').classList.toggle('hide',b.dataset.t!=='p');$('#lsec').classList.toggle('hide',b.dataset.t!=='l');
+  $('#vform').classList.toggle('hide',b.dataset.t!=='v');$('#pform').classList.toggle('hide',b.dataset.t!=='p');$('#sform').classList.toggle('hide',b.dataset.t!=='s');$('#lsec').classList.toggle('hide',b.dataset.t!=='l');
   if(b.dataset.t==='l')loadList();
 });
 document.querySelectorAll('input[name=src]').forEach(r=>r.addEventListener('change',()=>{
@@ -261,6 +281,15 @@ $('#list').addEventListener('submit',async e=>{
   const {error}=await sb.from('pp_media').update(upd).eq('id',f.dataset.id);
   if(error){b.disabled=false;b.textContent='হয়নি — আবার চাপুন';return}
   loadList();
+});
+
+$('#sform').addEventListener('submit',async e=>{
+  e.preventDefault();const m=$('#smsg');
+  if($('#np').value!==$('#np2').value)return msg(m,'দুটো পাসওয়ার্ড মেলেনি।',0);
+  $('#sbtn').disabled=true;
+  const {error}=await sb.auth.updateUser({password:$('#np').value});
+  $('#sbtn').disabled=false;e.target.reset();
+  error?msg(m,'সেভ হয়নি: '+error.message,0):msg(m,'✓ পাসওয়ার্ড সেট হয়েছে। এখন থেকে ইমেইল + পাসওয়ার্ড দিয়ে লগইন করুন।',1);
 });
 
 check();
