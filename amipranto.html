@@ -53,10 +53,10 @@ input[type=file]{width:100%;padding:12px;border:1px dashed var(--line);border-ra
   <section class="card" id="login">
     <h1>অ্যাডমিন লগইন</h1>
     <p class="sub">এই পেজ শুধু সাইটের মালিকের জন্য।</p>
-    <form id="lform"><label for="email">ইমেইল</label><input type="email" id="email" required autocomplete="username" placeholder="you@gmail.com">
-      <label for="pass">পাসওয়ার্ড</label><input type="password" id="pass" autocomplete="current-password" style="width:100%;min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:10px 12px;font-size:16px">
-      <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="lbtn">লগইন</button><button type="button" class="btn ghost" id="mlbtn">ইমেইলে লগইন লিংক নিন</button></div>
-      <div class="hint">প্রথমবার বা পাসওয়ার্ড ভুলে গেলে "ইমেইলে লগইন লিংক নিন" চাপুন।</div></form>
+    <form id="lform"><input type="email" id="email" value="prantomd294@gmail.com" autocomplete="username" hidden>
+      <label for="pass">পাসওয়ার্ড</label><input type="password" id="pass" required autofocus autocomplete="current-password" style="width:100%;min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:10px 12px;font-size:16px">
+      <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="lbtn">লগইন</button><button type="button" class="btn ghost" id="mlbtn">পাসওয়ার্ড ভুলে গেছি</button></div>
+      <div class="hint">"পাসওয়ার্ড ভুলে গেছি" চাপলে মালিকের ইমেইলে লগইন লিংক যাবে।</div></form>
     <div class="msg" id="lmsg"></div>
   </section>
 
@@ -134,14 +134,13 @@ sb.auth.onAuthStateChange(()=>check());
 $('#lform').addEventListener('submit',async e=>{
   e.preventDefault();
   const pw=$('#pass').value;
-  if(!pw){$('#mlbtn').click();return}
   $('#lbtn').disabled=true;
   const {error}=await sb.auth.signInWithPassword({email:$('#email').value.trim().toLowerCase(),password:pw});
   $('#lbtn').disabled=false;$('#pass').value='';
-  if(error)msg($('#lmsg'),'লগইন হয়নি — ইমেইল বা পাসওয়ার্ড ভুল। পাসওয়ার্ড সেট না করে থাকলে ইমেইলে লিংক নিন।',0);
+  if(error)msg($('#lmsg'),'পাসওয়ার্ড ভুল।',0);
 });
 $('#mlbtn').addEventListener('click',async()=>{
-  if(!$('#email').reportValidity())return;$('#mlbtn').disabled=true;
+  $('#mlbtn').disabled=true;
   const email=$('#email').value.trim().toLowerCase();
   const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+'/amipranto',shouldCreateUser:email==='prantomd294@gmail.com'}});
   $('#mlbtn').disabled=false;
