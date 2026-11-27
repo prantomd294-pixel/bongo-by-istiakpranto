@@ -35,8 +35,10 @@ input[type=file]{width:100%;padding:12px;border:1px dashed var(--line);border-ra
 .item{display:flex;gap:12px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px}
 .item img,.item .ph{width:110px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:#26262b;flex:none}
 .item div{flex:1}.item b{display:block}.item small{color:var(--mute)}
+.del.th{color:var(--acc)}.item{flex-wrap:wrap}
 .del{border:0;background:#ffffff10;color:var(--bad);height:40px;padding:0 14px;border-radius:999px;cursor:pointer}
 .hide{display:none!important}
+.prev{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.prev:empty{display:none}.prev img{height:72px;border-radius:8px;border:1px solid var(--line)}
 .bar{height:6px;background:#26262b;border-radius:6px;overflow:hidden;margin-top:12px}.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
 @media(max-width:600px){header small{display:none}.item img,.item .ph{width:84px}}
 </style>
@@ -72,7 +74,7 @@ input[type=file]{width:100%;padding:12px;border:1px dashed var(--line);border-ra
       <div class="seg"><label><input type="radio" name="src" value="yt" checked> YouTube লিংক</label><label><input type="radio" name="src" value="file"> ফাইল আপলোড</label></div>
       <div id="ytbox"><label for="vy">YouTube লিংক</label><input type="url" id="vy" placeholder="https://youtu.be/…"><div class="hint">বড় ভিডিওর জন্য এটাই ভালো — জায়গা লাগে না, দ্রুত চলে।</div></div>
       <div id="filebox" class="hide"><label for="vf">ভিডিও ফাইল (.mp4, সর্বোচ্চ ৫০ MB)</label><input type="file" id="vf" accept="video/mp4,video/webm"></div>
-      <label for="vth">থাম্বনেইল ছবি (ঐচ্ছিক)</label><input type="file" id="vth" accept="image/*"><div class="hint">YouTube ভিডিওর থাম্বনেইল না দিলে YouTube-এরটাই দেখাবে।</div>
+      <label for="vth">থাম্বনেইল ছবি (ঐচ্ছিক)</label><input type="file" id="vth" accept="image/*"><div class="prev" id="vprev"></div><div class="hint">ছবি কপি করে এখানে <b>Ctrl+V</b> চাপলেও থাম্বনেইল হয়ে যাবে। না দিলে YouTube-এরটাই দেখাবে।</div>
       <div class="bar hide" id="vbar"><i></i></div>
       <div style="margin-top:18px"><button class="btn" id="vbtn">আপলোড করুন</button></div>
       <div class="msg" id="vmsg"></div>
@@ -81,7 +83,7 @@ input[type=file]{width:100%;padding:12px;border:1px dashed var(--line);border-ra
     <form class="card hide" id="pform">
       <h1>নতুন ছবি</h1>
       <label for="pt">ক্যাপশন</label><input type="text" id="pt" maxlength="140" placeholder="ঐচ্ছিক">
-      <label for="pf">ছবি (একসাথে কয়েকটা দেওয়া যাবে, প্রতিটা ১০ MB পর্যন্ত)</label><input type="file" id="pf" accept="image/*" multiple required>
+      <label for="pf">ছবি (একসাথে কয়েকটা দেওয়া যাবে, প্রতিটা ১০ MB পর্যন্ত)</label><input type="file" id="pf" accept="image/*" multiple required><div class="prev" id="pprev"></div><div class="hint">যেকোনো জায়গা থেকে ছবি কপি করে এই পেজে <b>Ctrl+V</b> চাপুন — সরাসরি যোগ হয়ে যাবে।</div>
       <div class="bar hide" id="pbar"><i></i></div>
       <div style="margin-top:18px"><button class="btn" id="pbtn">আপলোড করুন</button></div>
       <div class="msg" id="pmsg"></div>
@@ -126,7 +128,7 @@ $('#out').onclick=async()=>{await sb.auth.signOut();check()};
 
 // tabs
 document.querySelector('.tabs').addEventListener('click',e=>{
-  const b=e.target.closest('button');if(!b)return;
+  const b=e.target.closest('button');if(!b)return;thTarget=null;
   document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
   $('#vform').classList.toggle('hide',b.dataset.t!=='v');$('#pform').classList.toggle('hide',b.dataset.t!=='p');$('#lsec').classList.toggle('hide',b.dataset.t!=='l');
   if(b.dataset.t==='l')loadList();
@@ -184,10 +186,28 @@ async function loadList(){
   rows=data;$('#lcount').textContent=`${data.filter(r=>r.kind==='video').length}টা ভিডিও, ${data.filter(r=>r.kind==='photo').length}টা ছবি`;
   $('#list').innerHTML=data.length?data.map(r=>{
     const img=r.kind==='photo'?r.url:(r.thumb_url||(r.youtube_id?`https://i.ytimg.com/vi/${r.youtube_id}/mqdefault.jpg`:''));
-    return `<div class="item">${img?`<img src="${esc(img)}" alt="">`:'<span class="ph"></span>'}<div><b>${esc(r.title)}</b><small>${r.kind==='video'?'ভিডিও · '+esc(r.category||''):'ছবি'} · ${new Date(r.created_at).toLocaleDateString('bn-BD')}</small></div><button class="del" data-id="${esc(r.id)}">মুছুন</button></div>`}).join('')
+    return `<div class="item">${img?`<img src="${esc(img)}" alt="">`:'<span class="ph"></span>'}<div><b>${esc(r.title)}</b><small>${r.kind==='video'?'ভিডিও · '+esc(r.category||''):'ছবি'} · ${new Date(r.created_at).toLocaleDateString('bn-BD')}</small></div>${r.kind==='video'?`<button class="del th" data-th="${esc(r.id)}">থাম্বনেইল</button>`:''}<button class="del" data-id="${esc(r.id)}">মুছুন</button></div>`}).join('')
     :'<p class="sub">এখনো কিছু আপলোড হয়নি।</p>';
 }
+// change thumbnail of an existing video (file picker, or Ctrl+V right after clicking)
+let thTarget=null;const thIn=Object.assign(document.createElement('input'),{type:'file',accept:'image/*'});
+async function setThumb(id,f){
+  const r=rows.find(x=>x.id===id);if(!r||!f)return;
+  const p=path('thumbs',f);const up=await sb.storage.from(B).upload(p,f,{contentType:f.type});
+  if(up.error){$('#lcount').textContent='থাম্বনেইল হয়নি: '+up.error.message;return}
+  const old=r.thumb_url&&r.thumb_url.includes('/'+B+'/')?decodeURIComponent(r.thumb_url.split('/'+B+'/')[1]):null;
+  const {error}=await sb.from('pp_media').update({thumb_url:pubUrl(p)}).eq('id',id);
+  if(!error&&old)await sb.storage.from(B).remove([old]);
+  thTarget=null;loadList();
+}
+thIn.addEventListener('change',()=>setThumb(thTarget,thIn.files[0]));
+document.addEventListener('paste',e=>{
+  if(!thTarget)return;const it=[...(e.clipboardData?.items||[])].find(i=>i.type.startsWith('image/'));
+  if(it){e.preventDefault();e.stopImmediatePropagation();setThumb(thTarget,it.getAsFile())}
+},true);
 $('#list').addEventListener('click',async e=>{
+  const t=e.target.closest('[data-th]');
+  if(t){thTarget=t.dataset.th;t.textContent='ছবি বাছুন বা Ctrl+V';thIn.value='';thIn.click();return}
   const b=e.target.closest('.del');if(!b)return;
   if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='নিশ্চিত? আবার চাপুন';return}
   const r=rows.find(x=>x.id===b.dataset.id);b.disabled=true;
@@ -196,6 +216,30 @@ $('#list').addEventListener('click',async e=>{
   const {error}=await sb.from('pp_media').delete().eq('id',r.id);
   if(error){b.textContent='হয়নি';b.disabled=false}else loadList();
 });
+
+// Ctrl+V: paste images straight from clipboard
+const prev=(input,box)=>{box.innerHTML=[...input.files].map(f=>`<img src="${URL.createObjectURL(f)}" alt="">`).join('')};
+function addFiles(input,files,append){
+  const dt=new DataTransfer();
+  if(append)[...input.files].forEach(f=>dt.items.add(f));
+  files.forEach(f=>dt.items.add(f));
+  input.files=dt.files;input.dispatchEvent(new Event('change',{bubbles:true}));
+}
+document.addEventListener('paste',e=>{
+  if($('#panel').classList.contains('hide'))return;
+  const imgs=[...(e.clipboardData?.items||[])].filter(i=>i.kind==='file'&&i.type.startsWith('image/')).map((i,n)=>{
+    const f=i.getAsFile();const ext=(f.type.split('/')[1]||'png').replace('jpeg','jpg');
+    return new File([f],`paste-${Date.now()}-${n}.${ext}`,{type:f.type});
+  });
+  if(!imgs.length)return;
+  e.preventDefault();
+  const tab=document.querySelector('.tabs button.on').dataset.t;
+  if(tab==='v'){addFiles($('#vth'),imgs.slice(0,1),false);msg($('#vmsg'),'✓ থাম্বনেইল পেস্ট হয়েছে।',1)}
+  else{if(tab!=='p')document.querySelector('.tabs [data-t=p]').click();addFiles($('#pf'),imgs,true);msg($('#pmsg'),`✓ ${$('#pf').files.length}টা ছবি রেডি — "আপলোড করুন" চাপুন।`,1)}
+});
+$('#vth').addEventListener('change',()=>prev($('#vth'),$('#vprev')));
+$('#pf').addEventListener('change',()=>prev($('#pf'),$('#pprev')));
+['vform','pform'].forEach(id=>$('#'+id).addEventListener('reset',()=>setTimeout(()=>{$('#vprev').innerHTML='';$('#pprev').innerHTML=''})));
 
 check();
 }
