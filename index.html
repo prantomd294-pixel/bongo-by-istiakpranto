@@ -143,8 +143,7 @@ footer{border-top:1px solid var(--line);padding:24px max(3vw,14px);color:var(--m
   <a href="#" class="logo" id="home">Pranto<b>Play</b><small>by Istiak Pranto</small></a>
   <nav class="menu" id="menu">
     <button data-tab="home" class="on">Home</button>
-    <button data-tab="movies">Movies</button>
-    <button data-tab="anim">Animation</button>
+    <button data-tab="bp">Bachelor Point</button>
     <button data-tab="photos">Photos</button>
     <button data-tab="mylist">My List</button>
   </nav>
@@ -157,12 +156,12 @@ footer{border-top:1px solid var(--line);padding:24px max(3vw,14px);color:var(--m
   <section class="hero" id="hero"><div id="slides"></div><div class="hcopy" id="hcopy"></div><div class="dots" id="dots"></div></section>
   <div class="chips" id="chips"></div>
   <div id="rows"></div>
-  <footer>Pranto Play — Istiak Pranto-র ভিডিও প্ল্যাটফর্ম। নমুনা ভিডিও: Blender Foundation-এর ফ্রি ওপেন মুভি।</footer>
+  <footer>Pranto Play — Istiak Pranto-র ভিডিও প্ল্যাটফর্ম। Bachelor Point-এর ভিডিওগুলো অফিসিয়াল Boom Films YouTube চ্যানেল থেকে চলে।</footer>
 </main>
 
 <nav class="bnav" id="bnav">
   <button data-tab="home" class="on"><span>⌂</span>হোম</button>
-  <button data-tab="movies"><span>▶</span>মুভি</button>
+  <button data-tab="bp"><span>▶</span>ব্যাচেলর</button>
   <button data-tab="photos"><span>▦</span>ছবি</button>
   <button data-tab="mylist"><span>☰</span>আমার তালিকা</button>
 </nav>
@@ -172,18 +171,14 @@ footer{border-top:1px solid var(--line);padding:24px max(3vw,14px);color:var(--m
 <script>
 {
 const SB='https://xghqbcvjkxwnlrvehwwg.supabase.co', KEY='sb_publishable_BJ6Bfkie0wGotymOsonbZQ_SyS18FN8';
-const yt=(id,t,cat,dur,yr,d,hero)=>({id:'yt-'+id,yt:id,t,cat,dur,yr,d,hero,img:`https://i.ytimg.com/vi/${id}/hqdefault.jpg`,big:`https://i.ytimg.com/vi/${id}/hqdefault.jpg`});
+const yt=(id,t,cat,dur,yr,d,hero)=>({id:'yt-'+id,yt:id,t,cat,dur,yr,d,hero,by:'Boom Films',img:`https://i.ytimg.com/vi/${id}/hqdefault.jpg`,big:`https://i.ytimg.com/vi/${id}/hqdefault.jpg`});
+const BP="Kajal Arefin Ome-র Bachelor Point সিজন ৫ — কাবিলা, হাবু, পাশা, নেহালদের ব্যাচেলর বাসার গল্প। অফিসিয়াল Boom Films চ্যানেল থেকে।";
 const BUILTIN=[
-  yt('eRsGyueVLvQ','সিন্টেল','মুভি','১৪:৪৮',2010,'হারিয়ে যাওয়া ছোট্ট ড্রাগন বন্ধুকে খুঁজতে এক তরুণী একা বেরিয়ে পড়ে বরফ আর মরুভূমির পথে।',1),
-  yt('R6MlUcmOul8','টিয়ার্স অফ স্টিল','মুভি','১২:১৪',2012,'ভবিষ্যতের আমস্টারডামে একদল বিজ্ঞানী রোবটের হাত থেকে পৃথিবী বাঁচাতে অতীতের ভাঙা সম্পর্ক জোড়া লাগাতে চায়।',1),
-  yt('WhWc3b3KhnY','স্প্রিং','অ্যানিমেশন','৭:৪৪',2019,'এক রাখাল মেয়ে আর তার কুকুর মুখোমুখি হয় প্রাচীন আত্মাদের — জীবনের চক্র ফিরিয়ে আনতে।',1),
-  yt('aqz-KE-bpKQ','বিগ বাক বানি','অ্যানিমেশন','১০:৩৪',2008,'এক বিশাল নরম মনের খরগোশ আর তার বনকে জ্বালাতন করা তিন দুষ্টু প্রাণী — এবার প্রতিশোধের পালা।',1),
-  yt('_cMxraX_5RE','স্প্রাইট ফ্রাইট','অ্যানিমেশন','১০:২৯',2021,'বনে ক্যাম্পিং করতে গিয়ে একদল কিশোরের সামনে পড়ে ছোট্ট কিন্তু ভয়ংকর মাশরুম-প্রাণীরা।'),
-  yt('UXqq0ZvbOnk','চার্জ','মুভি','৩:৫০',2022,'এক বুড়ো শিকারি আর একটি রোবটের লড়াই — শেষ শক্তিটুকু কার হাতে থাকবে?'),
-  yt('mN0zPOpADL4','এজেন্ট ৩২৭','মুভি','৩:৫১',2017,'গোপন এজেন্ট ৩২৭ এক নাপিতের দোকানে ছদ্মবেশে ঢোকে — আর শুরু হয় তুলকালাম।'),
-  yt('SkVqJ1SGeL0','কামিনান্দেস ৩','অ্যানিমেশন','২:৩০',2016,'পাতাগোনিয়ার দুষ্টু লামা কোকো আর এক পেঙ্গুইনের মজার বন্ধুত্ব।'),
-  yt('Z4C82eyhwgU','কামিনান্দেস ২','অ্যানিমেশন','২:২৬',2014,'বেড়ার ওপারে সবুজ ঘাস — লামা কোকো সেখানে যাবেই।'),
-  yt('TLkA0RELQ1g','এলিফ্যান্টস ড্রিম','অ্যানিমেশন','১০:৫৩',2006,'এক রহস্যময় যন্ত্রের জগতে দুই মানুষের অদ্ভুত যাত্রা।')
+  yt('zWnp4hN1hUc','Bachelor Point — পর্ব ১০৮','Bachelor Point','২০:০৭','সিজন ৫',BP,1),
+  yt('UHprZU2QhcM','Bachelor Point — পর্ব ১০৭','Bachelor Point','২২:০২','সিজন ৫',BP,1),
+  yt('y-WsI2OBUso','Bachelor Point — পর্ব ১০২','Bachelor Point','২৩:২০','সিজন ৫',BP,1),
+  yt('ZNsWylIDLoY','Bachelor Point — পর্ব ৮৯','Bachelor Point','২২:২৯','সিজন ৫',BP,1),
+  yt('xnReMn_K9cs','Bachelor Point — পর্ব ৮৭','Bachelor Point','২১:০১','সিজন ৫',BP,1)
 ];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -208,7 +203,7 @@ async function load(){
 }
 
 const thumb=v=>`<div class="thumb">${v.img?`<img src="${esc(v.img)}" alt="" loading="lazy">`:''}${v.dur?`<span class="dur">${esc(v.dur)}</span>`:''}</div>`;
-const card=v=>`<button class="card" data-id="${esc(v.id)}">${thumb(v)}<div class="meta"><div class="av">প</div><div><h3>${esc(v.t)}</h3><p>Pranto Play · ${esc(v.cat)}${v.yr?' · '+esc(v.yr):''}</p></div></div></button>`;
+const card=v=>`<button class="card" data-id="${esc(v.id)}">${thumb(v)}<div class="meta"><div class="av">প</div><div><h3>${esc(v.t)}</h3><p>${esc(v.by||'Pranto Play')} · ${esc(v.yr||v.cat)}</p></div></div></button>`;
 const row=(t,l)=>l.length?`<section class="row"><h2 class="h">${esc(t)}</h2><div class="rail">${l.map(card).join('')}</div></section>`:'';
 
 function renderChips(){
@@ -226,14 +221,13 @@ function renderList(){
     h=photos.length?`<section class="row"><h2 class="h">ছবি</h2></section><div class="photos">${photos.map((p,i)=>`<button data-p="${i}" aria-label="${esc(p.t)}"><img src="${esc(p.url)}" alt="${esc(p.t)}" loading="lazy"></button>`).join('')}</div>`
       :'<p class="empty">এখনো কোনো ছবি আপলোড হয়নি।</p>';
   }else{
-    if(tab==='movies')vids=vids.filter(v=>v.cat==='মুভি');
-    if(tab==='anim')vids=vids.filter(v=>v.cat==='অ্যানিমেশন');
+    if(tab==='bp')vids=vids.filter(v=>v.cat==='Bachelor Point');
     if(tab==='mylist')vids=vids.filter(v=>mylist.includes(v.id));
     if(chip!=='সব')vids=vids.filter(v=>v.cat===chip);
     if(tab==='home'&&!q&&chip==='সব'){
-      h=row('নতুন আপলোড',uploads)+row('এখন জনপ্রিয়',BUILTIN.slice(0,6))+row('মুভি',all().filter(v=>v.cat==='মুভি'))+row('অ্যানিমেশন',all().filter(v=>v.cat==='অ্যানিমেশন'));
+      h=row('Bachelor Point — সিজন ৫',all().filter(v=>v.cat==='Bachelor Point'))+row('নতুন আপলোড',uploads.filter(v=>v.cat!=='Bachelor Point'));
     }else{
-      const title=q?`"${query}" এর ফলাফল`:{movies:'মুভি',anim:'অ্যানিমেশন',mylist:'আমার তালিকা'}[tab]||chip;
+      const title=q?`"${query}" এর ফলাফল`:{bp:'Bachelor Point',mylist:'আমার তালিকা'}[tab]||chip;
       h=vids.length?`<section class="row"><h2 class="h">${esc(title)}</h2></section><div class="grid">${vids.map(card).join('')}</div>`
         :`<p class="empty">${tab==='mylist'?'তালিকা ফাঁকা। ভিডিও খুলে "সেভ" চাপুন।':'কিছু পাওয়া যায়নি।'}</p>`;
     }
@@ -263,10 +257,10 @@ function watch(id){
   const saved=mylist.includes(v.id);
   const next=all().filter(x=>x.id!==v.id).slice(0,12);
   $('#watch').innerHTML=`<div><div class="stage">${player}</div><div class="winfo"><h1>${esc(v.t)}</h1>
-    <div class="wbar"><div class="chan"><div class="av">প</div><div><b>Pranto Play</b><small>Istiak Pranto</small></div></div>
+    <div class="wbar"><div class="chan"><div class="av">${v.by?"B":"প"}</div><div><b>${esc(v.by||"Pranto Play")}</b><small>${v.by?"অফিসিয়াল চ্যানেল":"Istiak Pranto"}</small></div></div>
     <button class="btn ghost" id="save">${saved?'✓ সেভ করা':'＋ সেভ'}</button><button class="btn ghost" id="share">↗ শেয়ার</button></div>
     <div class="desc"><b>${esc(v.cat)}${v.yr?' · '+esc(v.yr):''}${v.dur?' · '+esc(v.dur):''}</b>${esc(v.d)}</div></div></div>
-    <aside class="upnext"><h3>এরপর দেখুন</h3>${next.map(x=>`<button class="nx" data-id="${esc(x.id)}">${thumb(x)}<div><h4>${esc(x.t)}</h4><p>Pranto Play · ${esc(x.cat)}</p></div></button>`).join('')}</aside>`;
+    <aside class="upnext"><h3>এরপর দেখুন</h3>${next.map(x=>`<button class="nx" data-id="${esc(x.id)}">${thumb(x)}<div><h4>${esc(x.t)}</h4><p>${esc(x.by||'Pranto Play')} · ${esc(x.dur||x.cat)}</p></div></button>`).join('')}</aside>`;
   document.body.classList.add('watching');$('#top').classList.add('solid');scrollTo({top:0});
   const vid=$('#watch video');
   if(vid)vid.addEventListener('ended',()=>{if(next[0])location.hash='v-'+next[0].id});
