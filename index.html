@@ -184,7 +184,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let mylist=store.get('pp_list',[]);
-let uploads=[],photos=[],tab='home',chip='সব',query='';
+let banner=null,uploads=[],photos=[],tab='home',chip='সব',query='';
 const all=()=>[...uploads,...BUILTIN];
 const safeUrl=u=>/^https:\/\//.test(u||'')?u:'';
 
@@ -197,9 +197,11 @@ async function load(){
       yt:x.youtube_id&&/^[\w-]{11}$/.test(x.youtube_id)?x.youtube_id:null,src:safeUrl(x.url),
       img:safeUrl(x.thumb_url)||(x.youtube_id?`https://i.ytimg.com/vi/${x.youtube_id}/hqdefault.jpg`:''),
       yr:new Date(x.created_at).getFullYear(),isNew:1}));
-    photos=rows.filter(x=>x.kind==='photo'&&safeUrl(x.url)).map(x=>({t:x.title,url:x.url}));
+    photos=rows.filter(x=>x.kind==='photo'&&x.category!=='banner'&&safeUrl(x.url)).map(x=>({t:x.title,url:x.url}));
+    const bn=rows.find(x=>x.kind==='photo'&&x.category==='banner'&&safeUrl(x.url));
+    banner=bn?{img:bn.url,t:bn.title,d:bn.description||''}:null;
   }catch(e){}
-  renderChips();route();
+  renderChips();renderHero();route();
 }
 
 const thumb=v=>`<div class="thumb">${v.img?`<img src="${esc(v.img)}" alt="" loading="lazy">`:''}${v.dur?`<span class="dur">${esc(v.dur)}</span>`:''}</div>`;
@@ -237,18 +239,16 @@ function renderList(){
   $('#top').classList.toggle('solid',scrollY>40||!showHero);
 }
 
-// hero
-const heroes=BUILTIN.filter(v=>v.hero);let hi=0,timer;
-$('#slides').innerHTML=heroes.map((v,i)=>`<div class="slide${i?'':' on'}" style="background-image:url('${esc(v.big)}'),url('${esc(v.img)}')"></div>`).join('');
-$('#dots').innerHTML=heroes.map((v,i)=>`<button class="${i?'':'on'}" data-i="${i}" aria-label="স্লাইড ${i+1}"></button>`).join('');
-function show(i){
-  hi=(i+heroes.length)%heroes.length;const v=heroes[hi];
-  document.querySelectorAll('.slide').forEach((s,k)=>s.classList.toggle('on',k===hi));
-  document.querySelectorAll('.dots button').forEach((s,k)=>s.classList.toggle('on',k===hi));
-  $('#hcopy').innerHTML=`<span class="tag">${esc(v.cat)}</span><h1 class="h">${esc(v.t)}</h1><p>${esc(v.d)}</p><button class="btn" data-id="${esc(v.id)}">▶ এখনই দেখুন</button>`;
+// hero — one big banner
+function renderHero(){
+  const first=all().find(v=>v.cat==='Bachelor Point')||all()[0];
+  const img=banner?banner.img:first.big;
+  $('#slides').innerHTML=`<div class="slide on" style="background-image:url('${esc(img)}')"></div>`;
+  $('#dots').innerHTML='';
+  const t=banner?banner.t:first.t, d=banner?banner.d:first.d;
+  $('#hcopy').innerHTML=`${banner?'':`<span class="tag">${esc(first.cat)}</span>`}<h1 class="h">${esc(t)}</h1>${d?`<p>${esc(d)}</p>`:''}<button class="btn" data-id="${esc(first.id)}">▶ এখনই দেখুন</button>`;
 }
-show(0);timer=setInterval(()=>show(hi+1),6000);
-$('#dots').addEventListener('click',e=>{const b=e.target.closest('button');if(b){show(+b.dataset.i);clearInterval(timer);timer=setInterval(()=>show(hi+1),6000)}});
+renderHero();
 
 // watch
 function watch(id){
