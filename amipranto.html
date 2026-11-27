@@ -55,8 +55,11 @@ input[type=file]{width:100%;padding:12px;border:1px dashed var(--line);border-ra
     <p class="sub">এই পেজ শুধু সাইটের মালিকের জন্য।</p>
     <form id="lform"><input type="email" id="email" value="prantomd294@gmail.com" autocomplete="username" hidden>
       <label for="pass">পাসওয়ার্ড</label><input type="password" id="pass" required autofocus autocomplete="current-password" style="width:100%;min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:10px 12px;font-size:16px">
-      <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="lbtn">লগইন</button><button type="button" class="btn ghost" id="mlbtn">পাসওয়ার্ড ভুলে গেছি</button></div>
-      <div class="hint">"পাসওয়ার্ড ভুলে গেছি" চাপলে মালিকের ইমেইলে লগইন লিংক যাবে।</div></form>
+      <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="lbtn">লগইন</button></div></form>
+    <form id="fform" class="hide"><div class="msg ok" style="display:block;margin:0 0 6px">প্রথমবার — নিজের পাসওয়ার্ড ঠিক করুন। এটাই স্থায়ী পাসওয়ার্ড হবে।</div>
+      <label for="fp">নতুন পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)</label><input type="password" id="fp" required minlength="8" autocomplete="new-password" style="width:100%;min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:10px 12px;font-size:16px">
+      <label for="fp2">আবার লিখুন</label><input type="password" id="fp2" required minlength="8" autocomplete="new-password" style="width:100%;min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:10px 12px;font-size:16px">
+      <div style="margin-top:16px"><button class="btn" id="fbtn">পাসওয়ার্ড সেট করে লগইন</button></div></form>
     <div class="msg" id="lmsg"></div>
   </section>
 
@@ -124,7 +127,7 @@ const path=(dir,f)=>`${dir}/${Date.now()}-${Math.random().toString(36).slice(2,8
 async function check(){
   const {data:{session}}=await sb.auth.getSession();
   $('#out').classList.toggle('hide',!session);
-  if(!session)return show('login');
+  if(!session){show('login');const {data:has}=await sb.rpc('pp_admin_has_password');$('#lform').classList.toggle('hide',has===false);$('#fform').classList.toggle('hide',has!==false);return}
   const {data:ok}=await sb.rpc('pp_is_admin');
   if(!ok)return show('denied');
   show('panel');loadList();
@@ -139,12 +142,15 @@ $('#lform').addEventListener('submit',async e=>{
   $('#lbtn').disabled=false;$('#pass').value='';
   if(error)msg($('#lmsg'),'পাসওয়ার্ড ভুল।',0);
 });
-$('#mlbtn').addEventListener('click',async()=>{
-  $('#mlbtn').disabled=true;
-  const email=$('#email').value.trim().toLowerCase();
-  const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+'/amipranto',shouldCreateUser:email==='prantomd294@gmail.com'}});
-  $('#mlbtn').disabled=false;
-  error?msg($('#lmsg'),'লিংক পাঠানো যায়নি: '+error.message,0):msg($('#lmsg'),'ইমেইল চেক করুন — লগইন লিংক পাঠানো হয়েছে। লিংকে চাপলে এখানে ফিরে আসবেন।',1);
+$('#fform').addEventListener('submit',async e=>{
+  e.preventDefault();
+  if($('#fp').value!==$('#fp2').value)return msg($('#lmsg'),'দুটো পাসওয়ার্ড মেলেনি।',0);
+  $('#fbtn').disabled=true;
+  const {data:ok,error}=await sb.rpc('pp_first_password',{pw:$('#fp').value});
+  if(error||!ok){$('#fbtn').disabled=false;return msg($('#lmsg'),'সেট হয়নি'+(error?': '+error.message:' — পাসওয়ার্ড আগেই সেট করা আছে।'),0)}
+  const r=await sb.auth.signInWithPassword({email:$('#email').value,password:$('#fp').value});
+  $('#fbtn').disabled=false;e.target.reset();
+  if(r.error)msg($('#lmsg'),'পাসওয়ার্ড সেট হয়েছে, কিন্তু লগইন হয়নি: '+r.error.message,0);
 });
 $('#out').onclick=async()=>{await sb.auth.signOut();check()};
 
