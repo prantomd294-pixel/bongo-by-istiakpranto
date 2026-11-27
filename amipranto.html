@@ -71,8 +71,10 @@ input[type=file]{width:100%;padding:12px;border:1px dashed var(--line);border-ra
       <h1>নতুন ভিডিও</h1>
       <label for="vt">নাম</label><input type="text" id="vt" required maxlength="140">
       <label for="vd">বিবরণ</label><textarea id="vd" maxlength="2000"></textarea>
-      <label for="vc">ক্যাটাগরি</label>
-      <select id="vc"><option>Bachelor Point</option><option>মুভি</option><option>অ্যানিমেশন</option><option>নাটক</option><option>গান</option><option>ভ্লগ</option><option>নিউজ</option><option>অন্যান্য</option></select>
+      <label for="vc">প্লেলিস্ট</label>
+      <input type="text" id="vc" list="pls" required maxlength="60" value="Bachelor Point" autocomplete="off">
+      <datalist id="pls"></datalist>
+      <div class="hint">আগের প্লেলিস্ট বেছে নিন, অথবা নতুন নাম লিখলেই নতুন প্লেলিস্ট তৈরি হবে — সাইটে আলাদা সারি হয়ে দেখাবে।</div>
       <label>ভিডিও কোথা থেকে?</label>
       <div class="seg"><label><input type="radio" name="src" value="yt" checked> YouTube লিংক</label><label><input type="radio" name="src" value="file"> ফাইল আপলোড</label></div>
       <div id="ytbox"><label for="vy">YouTube লিংক</label><input type="url" id="vy" placeholder="https://youtu.be/…"><div class="hint">বড় ভিডিওর জন্য এটাই ভালো — জায়গা লাগে না, দ্রুত চলে।</div></div>
@@ -175,9 +177,9 @@ $('#vform').addEventListener('submit',async e=>{
     if(isFile){const p=path('videos',vf);const {error}=await sb.storage.from(B).upload(p,vf,{contentType:vf.type});if(error)throw error;url=pubUrl(p)}
     bar($('#vbar'),70);
     if(th){const p=path('thumbs',th);const {error}=await sb.storage.from(B).upload(p,th,{contentType:th.type});if(error)throw error;thumb_url=pubUrl(p)}
-    const {error}=await sb.from('pp_media').insert({kind:'video',title:$('#vt').value.trim(),description:$('#vd').value.trim(),category:$('#vc').value,youtube_id,url,thumb_url});
+    const {error}=await sb.from('pp_media').insert({kind:'video',title:$('#vt').value.trim(),description:$('#vd').value.trim(),category:$('#vc').value.trim(),youtube_id,url,thumb_url});
     if(error)throw error;
-    bar($('#vbar'),100);msg(m,'✓ ভিডিও যোগ হয়েছে — সাইটে এখনই দেখা যাবে।',1);e.target.reset();$('#ytbox').classList.remove('hide');$('#filebox').classList.add('hide');
+    bar($('#vbar'),100);msg(m,'✓ ভিডিও যোগ হয়েছে — সাইটে এখনই দেখা যাবে।',1);e.target.reset();$('#vc').value='Bachelor Point';$('#ytbox').classList.remove('hide');$('#filebox').classList.add('hide');
   }catch(err){msg(m,'আপলোড হয়নি: '+(err.message||err),0)}
   $('#vbtn').disabled=false;setTimeout(()=>bar($('#vbar'),null),1200);
 });
@@ -204,10 +206,13 @@ let rows=[];
 async function loadList(){
   const {data,error}=await sb.from('pp_media').select('*').order('created_at',{ascending:false});
   if(error){$('#list').textContent='লোড হয়নি: '+error.message;return}
-  rows=data;$('#lcount').textContent=`${data.filter(r=>r.kind==='video').length}টা ভিডিও, ${data.filter(r=>r.kind==='photo').length}টা ছবি`;
+  rows=data;
+  const pls=['Bachelor Point',...new Set(data.filter(r=>r.kind==='video'&&r.category).map(r=>r.category))];
+  $('#pls').innerHTML=[...new Set(pls)].map(p=>`<option value="${esc(p)}">`).join('');
+  $('#lcount').textContent=`${data.filter(r=>r.kind==='video').length}টা ভিডিও, ${data.filter(r=>r.kind==='photo').length}টা ছবি`;
   $('#list').innerHTML=data.length?data.map(r=>{
     const img=r.kind==='photo'?r.url:(r.thumb_url||(r.youtube_id?`https://i.ytimg.com/vi/${r.youtube_id}/mqdefault.jpg`:''));
-    return `<div class="item">${img?`<img src="${esc(img)}" alt="">`:'<span class="ph"></span>'}<div><b>${esc(r.title)}</b><small>${r.kind==='video'?'ভিডিও · '+esc(r.category||''):'ছবি'} · ${new Date(r.created_at).toLocaleDateString('bn-BD')}</small></div><button class="del th" data-ed="${esc(r.id)}">সম্পাদনা</button>${r.kind==='video'?`<button class="del th" data-th="${esc(r.id)}">থাম্বনেইল</button>`:''}<button class="del" data-id="${esc(r.id)}">মুছুন</button></div>`}).join('')
+    return `<div class="item">${img?`<img src="${esc(img)}" alt="">`:'<span class="ph"></span>'}<div><b>${esc(r.title)}</b><small>${r.kind==='video'?'ভিডিও · প্লেলিস্ট: '+esc(r.category||''):'ছবি'} · ${new Date(r.created_at).toLocaleDateString('bn-BD')}</small></div><button class="del th" data-ed="${esc(r.id)}">সম্পাদনা</button>${r.kind==='video'?`<button class="del th" data-th="${esc(r.id)}">থাম্বনেইল</button>`:''}<button class="del" data-id="${esc(r.id)}">মুছুন</button></div>`}).join('')
     :'<p class="sub">এখনো কিছু আপলোড হয়নি।</p>';
 }
 // change thumbnail of an existing video (file picker, or Ctrl+V right after clicking)
@@ -230,11 +235,11 @@ $('#list').addEventListener('click',async e=>{
   const ed=e.target.closest('[data-ed]');
   if(ed){
     const item=ed.closest('.item'),open=item.querySelector('.edit');if(open){open.remove();return}
-    const r=rows.find(x=>x.id===ed.dataset.ed);const cats=[...$('#vc').options].map(o=>o.value);if(r.category&&!cats.includes(r.category))cats.unshift(r.category);
+    const r=rows.find(x=>x.id===ed.dataset.ed);
     item.insertAdjacentHTML('beforeend',`<form class="edit" data-id="${esc(r.id)}">
       <input type="text" name="title" required maxlength="140" value="${esc(r.title)}" aria-label="${r.kind==='photo'?'ক্যাপশন':'নাম'}" placeholder="${r.kind==='photo'?'ক্যাপশন':'নাম'}">
       ${r.kind==='video'?`<textarea name="description" maxlength="2000" placeholder="বিবরণ" aria-label="বিবরণ">${esc(r.description||'')}</textarea>
-      <select name="category" aria-label="ক্যাটাগরি">${cats.map(c=>`<option ${c===r.category?'selected':''}>${esc(c)}</option>`).join('')}</select>`:''}
+      <input type="text" name="category" list="pls" maxlength="60" required value="${esc(r.category||'')}" aria-label="প্লেলিস্ট" placeholder="প্লেলিস্ট">`:''}
       <div class="acts"><button type="button" class="btn ghost" data-cancel>বাতিল</button><button class="btn">সেভ করুন</button></div></form>`);
     item.querySelector('.edit input').focus();return}
   if(e.target.closest('[data-cancel]')){e.target.closest('.edit').remove();return}
@@ -277,7 +282,7 @@ $('#list').addEventListener('submit',async e=>{
   e.preventDefault();const f=e.target,b=f.querySelector('.btn:not(.ghost)');b.disabled=true;
   const el=f.elements;const upd={title:el.title.value.trim()};
   if(el.description)upd.description=el.description.value.trim();
-  if(el.category)upd.category=el.category.value;
+  if(el.category)upd.category=el.category.value.trim();
   const {error}=await sb.from('pp_media').update(upd).eq('id',f.dataset.id);
   if(error){b.disabled=false;b.textContent='হয়নি — আবার চাপুন';return}
   loadList();

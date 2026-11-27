@@ -225,7 +225,8 @@ function renderList(){
     if(tab==='mylist')vids=vids.filter(v=>mylist.includes(v.id));
     if(chip!=='সব')vids=vids.filter(v=>v.cat===chip);
     if(tab==='home'&&!q&&chip==='সব'){
-      h=row('Bachelor Point — সিজন ৫',all().filter(v=>v.cat==='Bachelor Point'))+row('নতুন আপলোড',uploads.filter(v=>v.cat!=='Bachelor Point'));
+      const pls=[...new Set(all().map(v=>v.cat))];
+      h=pls.map(p=>row(p,all().filter(v=>v.cat===p))).join('');
     }else{
       const title=q?`"${query}" এর ফলাফল`:{bp:'Bachelor Point',mylist:'আমার তালিকা'}[tab]||chip;
       h=vids.length?`<section class="row"><h2 class="h">${esc(title)}</h2></section><div class="grid">${vids.map(card).join('')}</div>`
@@ -255,12 +256,12 @@ function watch(id){
   const player=v.yt?`<iframe src="https://www.youtube-nocookie.com/embed/${esc(v.yt)}?autoplay=1&rel=0&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="${esc(v.t)}"></iframe>`
     :`<video src="${esc(v.src)}" controls autoplay playsinline ${v.img?`poster="${esc(v.img)}"`:''}></video>`;
   const saved=mylist.includes(v.id);
-  const next=all().filter(x=>x.id!==v.id).slice(0,12);
+  const same=all().filter(x=>x.id!==v.id&&x.cat===v.cat),next=[...same,...all().filter(x=>x.cat!==v.cat)].slice(0,12);
   $('#watch').innerHTML=`<div><div class="stage">${player}</div><div class="winfo"><h1>${esc(v.t)}</h1>
     <div class="wbar"><div class="chan"><div class="av">${v.by?"B":"প"}</div><div><b>${esc(v.by||"Pranto Play")}</b><small>${v.by?"অফিসিয়াল চ্যানেল":"Istiak Pranto"}</small></div></div>
     <button class="btn ghost" id="save">${saved?'✓ সেভ করা':'＋ সেভ'}</button><button class="btn ghost" id="share">↗ শেয়ার</button></div>
     <div class="desc"><b>${esc(v.cat)}${v.yr?' · '+esc(v.yr):''}${v.dur?' · '+esc(v.dur):''}</b>${esc(v.d)}</div></div></div>
-    <aside class="upnext"><h3>এরপর দেখুন</h3>${next.map(x=>`<button class="nx" data-id="${esc(x.id)}">${thumb(x)}<div><h4>${esc(x.t)}</h4><p>${esc(x.by||'Pranto Play')} · ${esc(x.dur||x.cat)}</p></div></button>`).join('')}</aside>`;
+    <aside class="upnext"><h3>${same.length?"প্লেলিস্ট: "+esc(v.cat):"এরপর দেখুন"}</h3>${next.map(x=>`<button class="nx" data-id="${esc(x.id)}">${thumb(x)}<div><h4>${esc(x.t)}</h4><p>${esc(x.by||'Pranto Play')} · ${esc(x.dur||x.cat)}</p></div></button>`).join('')}</aside>`;
   document.body.classList.add('watching');$('#top').classList.add('solid');scrollTo({top:0});
   const vid=$('#watch video');
   if(vid)vid.addEventListener('ended',()=>{if(next[0])location.hash='v-'+next[0].id});
