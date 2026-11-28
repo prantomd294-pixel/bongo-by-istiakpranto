@@ -188,6 +188,8 @@ let mylist=store.get('pp_list',[]);
 let tsPlayer=null,banner=null,uploads=[],photos=[],tab='home',chip='সব',query='';
 const all=()=>[...uploads,...BUILTIN];
 const safeUrl=u=>/^https:\/\//.test(u||'')?u:'';
+const biliEmbed=u=>{let m=String(u||'').match(/^https:\/\/www\.bilibili\.com\/video\/(BV\w+)$/);if(m)return `https://player.bilibili.com/player.html?bvid=${m[1]}&page=1&autoplay=1&danmaku=0&high_quality=1`;
+  m=String(u||'').match(/^https:\/\/www\.bilibili\.tv\/en\/video\/(\d+)$/);if(m)return `https://www.bilibili.tv/en/video/${m[1]}`;return null};
 
 async function load(){
   try{
@@ -254,7 +256,9 @@ renderHero();
 // watch
 function watch(id){
   const v=all().find(x=>x.id===id);if(!v){location.hash='';return}
+  const bili=!v.yt&&biliEmbed(v.src);
   const player=v.yt?`<iframe src="https://www.youtube-nocookie.com/embed/${esc(v.yt)}?autoplay=1&rel=0&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="${esc(v.t)}"></iframe>`
+    :bili?`<iframe src="${esc(bili)}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen title="${esc(v.t)}"></iframe>`
     :`<video src="${esc(v.src)}" controls autoplay playsinline ${v.img?`poster="${esc(v.img)}"`:''}></video>`;
   const saved=mylist.includes(v.id);
   const same=all().filter(x=>x.id!==v.id&&x.cat===v.cat),next=[...same,...all().filter(x=>x.cat!==v.cat)].slice(0,12);
