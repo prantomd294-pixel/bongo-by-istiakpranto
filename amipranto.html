@@ -80,7 +80,7 @@ input[type=file]{width:100%;padding:12px;border:1px dashed var(--line);border-ra
       <div class="hint">আগের প্লেলিস্ট বেছে নিন, অথবা নতুন নাম লিখলেই নতুন প্লেলিস্ট তৈরি হবে — সাইটে আলাদা সারি হয়ে দেখাবে।</div>
       <label>ভিডিও কোথা থেকে?</label>
       <div class="seg"><label><input type="radio" name="src" value="yt" checked> ভিডিও লিংক</label><label><input type="radio" name="src" value="file"> ফাইল আপলোড</label></div>
-      <div id="ytbox"><label for="vy">ভিডিও লিংক (YouTube / Bilibili)</label><input type="url" id="vy" placeholder="https://www.bilibili.tv/en/video/… বা https://youtu.be/…"><div class="hint">bilibili.tv, bilibili.com বা YouTube-এর লিংক দিন। Bilibili ভিডিওর জন্য একটা থাম্বনেইল ছবি অবশ্যই দিন।</div></div>
+      <div id="ytbox"><label for="vy">ভিডিও লিংক (YouTube / Google Drive / Bilibili)</label><input type="url" id="vy" placeholder="https://www.bilibili.tv/en/video/… বা https://youtu.be/…"><div class="hint">Google Drive: ফাইলে Share → General access → <b>Anyone with the link</b> করে লিংক কপি করুন, নইলে দর্শকরা দেখতে পাবে না। Bilibili ভিডিওর জন্য থাম্বনেইল দিন।</div></div>
       <div id="filebox" class="hide"><label for="vf">ভিডিও ফাইল (.mp4 / .ts / .webm, সর্বোচ্চ ৫০ MB)</label><input type="file" id="vf" accept="video/mp4,video/webm,video/mp2t,.ts,.mp4,.webm"></div>
       <label for="vth">থাম্বনেইল ছবি (ঐচ্ছিক)</label><input type="file" id="vth" accept="image/*"><div class="prev" id="vprev"></div><div class="hint">ছবি কপি করে এখানে <b>Ctrl+V</b> চাপলেও থাম্বনেইল হয়ে যাবে। না দিলে YouTube-এরটাই দেখাবে।</div>
       <div class="bar hide" id="vbar"><i></i></div>
@@ -130,6 +130,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const msg=(el,t,ok)=>{el.textContent=t;el.className='msg '+(ok?'ok':'bad')};
 const show=id=>['login','denied','panel'].forEach(x=>$('#'+x).classList.toggle('hide',x!==id));
+const driveId=u=>{const m=String(u).match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]{20,})/);return m?m[1]:null};
 const biliLink=u=>{u=String(u).trim();let m=u.match(/bilibili\.tv\/(?:[a-z-]+\/)?video\/(\d+)/i);if(m)return 'https://www.bilibili.tv/en/video/'+m[1];m=u.match(/bilibili\.com\/video\/(BV[\w]+)/i);if(m)return 'https://www.bilibili.com/video/'+m[1];return null};
 const ytId=u=>{const m=String(u).match(/(?:youtu\.be\/|v=|shorts\/|embed\/|live\/)([\w-]{11})/);return m?m[1]:null};
 const pubUrl=p=>sb.storage.from(B).getPublicUrl(p).data.publicUrl;
@@ -188,7 +189,7 @@ $('#vform').addEventListener('submit',async e=>{
   if(isFile){
     if(!vf)return msg(m,'একটা ভিডিও ফাইল দিন।',0);
     if(vf.size>50*1024*1024)return msg(m,'ফাইলটা ৫০ MB-র বেশি। বড় ভিডিও YouTube-এ আপলোড করে লিংক দিন।',0);
-  }else{youtube_id=ytId($('#vy').value);if(!youtube_id){url=biliLink($('#vy').value);if(!url)return msg(m,'সঠিক YouTube বা Bilibili লিংক দিন।',0)}}
+  }else{youtube_id=ytId($('#vy').value);if(!youtube_id){const did=driveId($('#vy').value);url=did?`https://drive.google.com/file/d/${did}/preview`:biliLink($('#vy').value);if(!url)return msg(m,'সঠিক YouTube, Google Drive বা Bilibili লিংক দিন।',0);if(did&&!th)thumb_url=`https://drive.google.com/thumbnail?id=${did}&sz=w1280`}}
   $('#vbtn').disabled=true;bar($('#vbar'),10);
   try{
     if(isFile){const p=path('videos',vf);const ct=ext(vf)==='ts'?'video/mp2t':(vf.type||'video/mp4');const {error}=await sb.storage.from(B).upload(p,vf,{contentType:ct});if(error)throw error;url=pubUrl(p)}

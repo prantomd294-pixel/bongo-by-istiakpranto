@@ -189,6 +189,7 @@ let tsPlayer=null,banner=null,uploads=[],photos=[],tab='home',chip='সব',quer
 const all=()=>[...uploads,...BUILTIN];
 const safeUrl=u=>/^https:\/\//.test(u||'')?u:'';
 const biliEmbed=u=>{let m=String(u||'').match(/^https:\/\/www\.bilibili\.com\/video\/(BV\w+)$/);if(m)return `https://player.bilibili.com/player.html?bvid=${m[1]}&page=1&autoplay=1&danmaku=0&high_quality=1`;
+  m=String(u||'').match(/^https:\/\/drive\.google\.com\/file\/d\/([\w-]{20,})\/preview$/);if(m)return `https://drive.google.com/file/d/${m[1]}/preview`;
   m=String(u||'').match(/^https:\/\/www\.bilibili\.tv\/en\/video\/(\d+)$/);if(m)return `https://www.bilibili.tv/en/video/${m[1]}`;return null};
 
 async function load(){
