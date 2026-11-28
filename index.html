@@ -67,6 +67,7 @@ header.solid{background:#000}
 .dur{position:absolute;right:6px;bottom:6px;background:#000d;font-size:12px;font-weight:600;padding:0 6px;border-radius:4px}
 .meta{display:flex;gap:10px;padding:10px 2px 4px}
 .av{flex:none;width:36px;height:36px;border-radius:50%;background:var(--acc);color:#000;display:grid;place-items:center;font:800 15px "Anek Bangla"}
+.av{overflow:hidden}.av img{width:100%;height:100%;object-fit:cover;display:block}.av2{background:#2a2a2a;color:#fff}
 .meta h3{margin:0;font-size:16px;font-weight:600;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .meta p{margin:2px 0 0;font-size:13px;color:var(--mute)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:22px 16px;padding:4px max(3vw,14px) 30px}
@@ -185,7 +186,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let mylist=store.get('pp_list',[]);
-let tsPlayer=null,banner=null,uploads=[],photos=[],tab='home',chip='সব',query='';
+let tsPlayer=null,logo=null,banner=null,uploads=[],photos=[],tab='home',chip='সব',query='';
 const all=()=>[...uploads,...BUILTIN];
 const safeUrl=u=>/^https:\/\//.test(u||'')?u:'';
 const biliEmbed=u=>{let m=String(u||'').match(/^https:\/\/www\.bilibili\.com\/video\/(BV\w+)$/);if(m)return `https://player.bilibili.com/player.html?bvid=${m[1]}&page=1&autoplay=1&danmaku=0&high_quality=1`;
@@ -201,15 +202,17 @@ async function load(){
       yt:x.youtube_id&&/^[\w-]{11}$/.test(x.youtube_id)?x.youtube_id:null,src:safeUrl(x.url),
       img:safeUrl(x.thumb_url)||(x.youtube_id?`https://i.ytimg.com/vi/${x.youtube_id}/hqdefault.jpg`:''),
       yr:new Date(x.created_at).getFullYear(),isNew:1}));
-    photos=rows.filter(x=>x.kind==='photo'&&x.category!=='banner'&&safeUrl(x.url)).map(x=>({t:x.title,url:x.url}));
+    photos=rows.filter(x=>x.kind==='photo'&&x.category!=='banner'&&x.category!=='logo'&&safeUrl(x.url)).map(x=>({t:x.title,url:x.url}));
     const bn=rows.find(x=>x.kind==='photo'&&x.category==='banner'&&safeUrl(x.url));
     banner=bn?{img:bn.url,t:bn.title,d:bn.description||''}:null;
+    const lg=rows.find(x=>x.kind==='photo'&&x.category==='logo'&&safeUrl(x.url));logo=lg?lg.url:null;
   }catch(e){}
   renderChips();renderHero();route();
 }
 
 const thumb=v=>`<div class="thumb">${v.img?`<img src="${esc(v.img)}" alt="" loading="lazy">`:''}${v.dur?`<span class="dur">${esc(v.dur)}</span>`:''}</div>`;
-const card=v=>`<button class="card" data-id="${esc(v.id)}">${thumb(v)}<div class="meta"><div class="av">প</div><div><h3>${esc(v.t)}</h3><p>${esc(v.by||'Pranto Play')} · ${esc(v.yr||v.cat)}</p></div></div></button>`;
+const av=v=>v.by?`<div class="av av2">${esc(v.by[0])}</div>`:logo?`<div class="av"><img src="${esc(logo)}" alt=""></div>`:'<div class="av">প</div>';
+const card=v=>`<button class="card" data-id="${esc(v.id)}">${thumb(v)}<div class="meta">${av(v)}<div><h3>${esc(v.t)}</h3><p>${esc(v.by||'Pranto Play')} · ${esc(v.yr||v.cat)}</p></div></div></button>`;
 const row=(t,l)=>l.length?`<section class="row"><h2 class="h">${esc(t)}</h2><div class="rail">${l.map(card).join('')}</div></section>`:'';
 
 function renderChips(){
@@ -264,7 +267,7 @@ function watch(id){
   const saved=mylist.includes(v.id);
   const same=all().filter(x=>x.id!==v.id&&x.cat===v.cat),next=[...same,...all().filter(x=>x.cat!==v.cat)].slice(0,12);
   $('#watch').innerHTML=`<div><div class="stage">${player}</div><div class="winfo"><h1>${esc(v.t)}</h1>
-    <div class="wbar"><div class="chan"><div class="av">${v.by?"B":"প"}</div><div><b>${esc(v.by||"Pranto Play")}</b><small>${v.by?"অফিসিয়াল চ্যানেল":"Istiak Pranto"}</small></div></div>
+    <div class="wbar"><div class="chan">${av(v)}<div><b>${esc(v.by||"Pranto Play")}</b><small>${v.by?"অফিসিয়াল চ্যানেল":"Istiak Pranto"}</small></div></div>
     <button class="btn ghost" id="save">${saved?'✓ সেভ করা':'＋ সেভ'}</button><button class="btn ghost" id="share">↗ শেয়ার</button></div>
     <div class="desc"><b>${esc(v.cat)}${v.yr?' · '+esc(v.yr):''}${v.dur?' · '+esc(v.dur):''}</b>${esc(v.d)}</div></div></div>
     <aside class="upnext"><h3>${same.length?"প্লেলিস্ট: "+esc(v.cat):"এরপর দেখুন"}</h3>${next.map(x=>`<button class="nx" data-id="${esc(x.id)}">${thumb(x)}<div><h4>${esc(x.t)}</h4><p>${esc(x.by||'Pranto Play')} · ${esc(x.dur||x.cat)}</p></div></button>`).join('')}</aside>`;
