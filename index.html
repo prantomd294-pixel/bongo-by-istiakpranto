@@ -85,6 +85,7 @@ header.solid{background:#000}
 body.watching .watch{display:grid}
 body.watching main{display:none}
 .stage{position:relative;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden}
+.popblock{position:absolute;top:0;right:0;width:72px;height:68px;z-index:2;background:#000}
 .stage iframe,.stage video{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
 .winfo h1{font-size:22px;line-height:1.3;margin:14px 0 8px;font-family:"Hind Siliguri";font-weight:700}
 .wbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
@@ -262,7 +263,7 @@ function watch(id){
   const v=all().find(x=>x.id===id);if(!v){location.hash='';return}
   const bili=!v.yt&&biliEmbed(v.src);
   const player=v.yt?`<iframe src="https://www.youtube-nocookie.com/embed/${esc(v.yt)}?autoplay=1&rel=0&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="${esc(v.t)}"></iframe>`
-    :bili?`<iframe src="${esc(bili)}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen title="${esc(v.t)}"></iframe>`
+    :bili?`<iframe src="${esc(bili)}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen title="${esc(v.t)}"></iframe>${bili.includes('drive.google.com')?'<div class="popblock" aria-hidden="true"></div>':''}`
     :`<video src="${esc(v.src)}" controls autoplay playsinline ${v.img?`poster="${esc(v.img)}"`:''}></video>`;
   const saved=mylist.includes(v.id);
   const same=all().filter(x=>x.id!==v.id&&x.cat===v.cat),next=[...same,...all().filter(x=>x.cat!==v.cat)].slice(0,12);
