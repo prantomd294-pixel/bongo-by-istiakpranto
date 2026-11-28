@@ -249,7 +249,7 @@ function renderList(){
 // hero — one big banner
 function renderHero(){
   const first=all().find(v=>v.cat==='Bachelor Point')||all()[0];
-  const img=banner?banner.img:first.big;
+  const img=banner?banner.img:(first.big||first.img||'');
   $('#slides').innerHTML=`<div class="slide on" style="background-image:url('${esc(img)}')"></div>`;
   $('#dots').innerHTML='';
   const t=banner?banner.t:first.t, d=banner?banner.d:first.d;
